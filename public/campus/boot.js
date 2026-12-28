@@ -59,9 +59,23 @@ export function startQuality(weak) {
 }
 
 /* ---------- WebGL context loss ---------- */
-export function watchContext(canvas) {
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); $('lost').hidden = false; window.__lost = true; });
-  $('lostb').onclick = () => location.reload();
+export function watchContext(canvas, hooks = {}) {
+  const lostEl = $('lost'), lostBtn = $('lostb');
+  const reload = () => location.reload();
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    if (lostEl) lostEl.hidden = false;
+    window.__lost = true;
+    hooks.onLost?.();
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    if (lostEl) lostEl.hidden = true;
+    window.__lost = false;
+    hooks.onRestored?.();
+    toast('Graphics context restored');
+  });
+  if (lostBtn) lostBtn.onclick = e => { e.stopPropagation(); reload(); };
+  if (lostEl) lostEl.onclick = reload;
 }
 
 /* ---------- frame-rate watch: lowers quality when it stays under 25 fps ---------- */
