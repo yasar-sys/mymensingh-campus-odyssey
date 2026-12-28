@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>MEC Campus 3D</title>
+<meta name="claude:search" content="An interactive 3D model of the Mymensingh Engineering College campus, developed by Samin Yasar Sunny, with credit to Kamrul Hasan Maruf. Rotate and zoom, jump between views, change the time of day, take a guided flight or walk around, and look inside a classroom and corridor.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#9ec9ee;font-family:system-ui,sans-serif;color:#fff}
+canvas{display:block;touch-action:none}
+#top{position:fixed;top:8px;left:10px;right:10px;pointer-events:none;text-shadow:0 1px 4px #000b}
+#top h1{font-size:16px;margin:0}#top p{font-size:11px;margin:2px 0;opacity:.9}#top #credit{font-weight:700;opacity:1}#top h1,#top p{overflow:hidden}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#ui>*{pointer-events:auto}
+button{flex:none;border:0;border-radius:12px;padding:12px 18px;background:#fff;color:#1c1c1c;font:600 14px system-ui,sans-serif;box-shadow:0 2px 10px #0003;cursor:pointer}
+button.on{background:#b6351f;color:#fff}
+#views{display:flex;gap:10px;overflow-x:auto;max-width:100%;padding:2px 10px 6px;box-sizing:border-box}
+#more{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-height:30vh;overflow-y:auto;padding:2px 10px 6px}
+#more[hidden]{display:none}
+#times{display:flex;background:#fff;border-radius:14px;padding:4px;box-shadow:0 2px 10px #0003}
+#times button{box-shadow:none;padding:11px 14px;border-radius:10px}
+#side{position:fixed;right:12px;top:12px;display:flex;flex-direction:column;gap:10px}
+#side button{width:68px;height:62px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px}
+#side b{font-size:19px;line-height:20px;font-weight:400}
+#about{position:fixed;right:90px;top:12px;max-width:min(300px,60vw);background:#fff;color:#1c1c1c;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45;box-shadow:0 2px 14px #0004}
+#time{display:none}
+@media(min-width:700px){#views{flex-wrap:wrap;justify-content:center}}
+#top{right:90px!important}
+@media(max-width:600px){button{padding:10px 13px;font-size:13px}#side{gap:8px}#side button{width:56px;height:52px;font-size:11px}#times button{padding:9px 10px}#about{right:76px}}
+#stick{position:fixed;left:22px;bottom:104px;width:128px;height:128px;border-radius:50%;background:#0003;border:2px solid #fffa;touch-action:none;user-select:none;-webkit-user-select:none}
+#stick i{position:absolute;left:36px;top:36px;width:56px;height:56px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0005;pointer-events:none}
+#run{position:fixed;right:22px;bottom:132px;width:72px;height:72px;border-radius:50%;padding:0;user-select:none;-webkit-user-select:none}
+#stick[hidden],#run[hidden],#tourbar[hidden],#views[hidden]{display:none}
+#tourbar{display:flex;align-items:center;gap:6px;background:#fff;color:#1c1c1c;border-radius:14px;padding:4px;box-shadow:0 2px 10px #0003}
+#tourbar button{box-shadow:none;padding:11px 14px}
+#tName{min-width:140px;text-align:center;font:600 14px system-ui,sans-serif}
+/* shared button feel */
+button{min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:transform .1s}
+button:active{transform:scale(.94)}
+button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#side{right:calc(10px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px))}
+#views{scroll-behavior:smooth;scrollbar-width:none}#views::-webkit-scrollbar{display:none}
+#views button,#more button{white-space:nowrap}
+#top{top:calc(8px + env(safe-area-inset-top,0px))!important}
+/* drone intro */
+#film{position:fixed;inset:0;z-index:5;touch-action:none}
+#film[hidden]{display:none}
+#fade{position:absolute;inset:0;background:#000}
+.bar{position:absolute;left:0;right:0;top:0;height:9vh;background:#000}
+.bar.low{top:auto;bottom:0;height:calc(11vh + env(safe-area-inset-bottom,0px))}
+#prog{position:absolute;left:0;top:0;height:3px;background:#e0503a;width:0}
+#card{position:absolute;left:20px;right:20px;bottom:calc(14vh + env(safe-area-inset-bottom,0px));text-align:center;text-shadow:0 2px 12px #000,0 0 3px #000}
+#card h2{margin:0;font:800 clamp(22px,6vmin,44px)/1.15 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+#card p{margin:6px 0 0;font-size:clamp(13px,2.8vmin,18px);opacity:.92}
+#skip{position:absolute;right:16px;bottom:calc(2vh + env(safe-area-inset-bottom,0px));background:#ffffffe8}
+/* narrow or sideways phones: swipe the row, Other views stays pinned */
+@media(max-width:699px),(max-height:500px){
+ #views{align-self:stretch;gap:8px;padding:2px 0 6px 10px}
+ #views button:first-child{margin-left:auto}
+ #views button:last-child{position:sticky;right:0;margin-right:0;border-radius:12px 0 0 12px;background:#1c1c1c;color:#fff;box-shadow:-6px 0 12px #0005}
+ #views button:last-child.on{background:#b6351f}
+}
+/* phones */
+@media(max-width:699px){
+ #top p:not(#hint):not(#credit){display:none}#top h1{font-size:14px}#logo{width:44px!important;height:44px!important}
+ #ui{gap:8px}
+ #more{display:grid;grid-template-columns:repeat(3,1fr);width:100%;box-sizing:border-box;max-height:34vh;overscroll-behavior:contain}
+ #more button{padding:10px 4px;white-space:normal;line-height:1.15}
+}
+/* phone held sideways */
+@media(max-height:500px){
+ #side{flex-direction:row;gap:6px}#side button{width:54px;height:48px}#side b{font-size:16px;line-height:18px}
+ #top{right:310px!important}#top p:not(#hint):not(#credit){display:none}
+ #ui{gap:4px;padding-top:2px}#views{flex-wrap:nowrap;justify-content:flex-start}
+ #more{max-height:36vh;overflow-y:auto}
+ #stick{bottom:66px;width:112px;height:112px}#stick i{left:28px;top:28px}
+ #run{bottom:80px;width:62px;height:62px}
+ #about{top:68px;right:12px}
+}
+#about{z-index:4;box-sizing:border-box;width:min(360px,calc(100vw - 96px));max-width:none!important;max-height:72vh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#about p{margin:0 0 8px}#about p:last-child{margin:0}
+@media(max-height:500px){#about{max-height:calc(100vh - 80px);width:min(460px,calc(100vw - 32px))}}
+</style>
+</head>
+<body>
+<div id="top"><img id="logo" alt="Mymensingh Engineering College logo" src="campus/logo.jpg" style="float:left;width:58px;height:58px;border-radius:50%;margin:0 10px 4px 0;background:#fff"><h1>Mymensingh Engineering College</h1><p>ময়মনসিংহ ইঞ্জিনিয়ারিং কলেজ</p><p id="credit">Developed by <a href="https://www.facebook.com/share/1agYsETN7G/" target="_blank" rel="noopener noreferrer" style="pointer-events:auto;color:inherit;text-decoration:underline">Samin Yasar Sunny</a><br>Credit: <a href="https://www.facebook.com/share/1Kn4rqNVgz/" target="_blank" rel="noopener noreferrer" style="pointer-events:auto;color:inherit;text-decoration:underline">Kamrul Hasan Maruf</a></p><p id="hint">Drag to turn · pinch to zoom · two fingers to move</p></div>
+<div id="stick" hidden><i></i></div>
+<button id="run" hidden>Run</button>
+<div id="film" hidden><div id="fade"></div><div class="bar"></div><div class="bar low"><i id="prog"></i></div><div id="card"><h2 id="cTitle"></h2><p id="cSub"></p></div><button id="skip">Skip ⏭</button></div>
+<div id="side"><button id="drone"><b>🎬</b>Drone</button><button id="tour"><b>▶</b>Tour</button><button id="walk"><b>🚶</b>Walk</button><button id="names" class="on"><b>📍</b>Names</button><button id="info"><b>ⓘ</b>About</button></div>
+<div id="about" hidden><p>MEC Campus 3D is an unofficial interactive model of Mymensingh Engineering College, Bangladesh. Explore the academic buildings, residential halls, library, Central Mosque, Shaheed Minar, walkways and nearby roads from any angle. Jump between preset views, switch from morning to night, take a guided tour or walk around the campus yourself. You can also step inside a classroom with whiteboards and wooden chairs, or stroll along a corridor. Building names can be shown or hidden. The model was built from photographs and maps, so layouts, sizes and details are estimates. It is meant for visitors, students and anyone curious about MEC.</p><p><b>Developed by <a href="https://www.facebook.com/share/1agYsETN7G/" target="_blank" rel="noopener noreferrer" style="pointer-events:auto;color:inherit;text-decoration:underline">Samin Yasar Sunny</a><br>Credit: <a href="https://www.facebook.com/share/1Kn4rqNVgz/" target="_blank" rel="noopener noreferrer" style="pointer-events:auto;color:inherit;text-decoration:underline">Kamrul Hasan Maruf</a></b></p></div>
+<div id="ui">
+<div id="tourbar" hidden><button id="tPrev" aria-label="Previous stop">◀</button><button id="tPause" aria-label="Pause tour">❚❚</button><span id="tName"></span><button id="tNext" aria-label="Next stop">▶</button></div>
+<div id="times"><button data-h="7" class="on">Morning</button><button data-h="14">Afternoon</button><button data-h="17.5">Sunset</button><button data-h="21">Night</button></div>
+<div id="views"></div>
+<div id="more" hidden></div>
+<input id="time" type="range" min="6" max="21" step="0.1" value="7" hidden>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="campus/main.js"></script>
+</body>
+</html>

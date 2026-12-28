@@ -1,23 +1,39 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+// The campus is a hand-written static three.js page (public/campus.html) that
+// must reach the browser untouched by the bundler, so the site root only
+// forwards to it.
 export const Route = createFileRoute("/")({
+  beforeLoad: () => {
+    throw redirect({ href: "/campus.html", statusCode: 302 });
+  },
+  head: () => ({
+    meta: [
+      { title: "MEC Campus 3D — Mymensingh Engineering College" },
+      {
+        name: "description",
+        content:
+          "Interactive 3D campus of Mymensingh Engineering College: walk around, enter buildings, take a drone tour.",
+      },
+      { property: "og:title", content: "MEC Campus 3D — Mymensingh Engineering College" },
+      {
+        property: "og:description",
+        content:
+          "Interactive 3D campus of Mymensingh Engineering College: walk around, enter buildings, take a drone tour.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="flex min-h-screen items-center justify-center bg-background">
+      <a className="text-foreground underline" href="/campus.html">
+        Open MEC Campus 3D
+      </a>
+    </main>
   );
 }
