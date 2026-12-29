@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {createCloth, solveLeg} from './simulation.js';
+import {createGroundIK, installPresentation} from './presentation.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {coarse as isCoarse, built as campusBuilt, step as ldStep, done as ldDone, modelProgress, weakDevice, startQuality, watchContext, adapt as adaptQuality, frame as bootFrame} from './boot.js';
 
@@ -66,6 +68,7 @@ function facade(style,bays,floors){
 }
 
 /* buildings */
+const architecturalBuildings=[];
 const solids=[],trunks=[];let upgrade=()=>{},draw=()=>R.render(scene,cam);
 const trunk=(x,z)=>{const q=new T.Vector3(x,0,z);if(frame)q.applyMatrix4(frame);trunks.push([q.x,q.z]);};
 const solid=(x,z,w,d,a=0)=>solids.push([x,z,w/2,d/2,Math.cos(a),Math.sin(a)]);
@@ -77,7 +80,7 @@ function block(x,z,w,d,floors,front,side=front){
   const h=floors*FH,bx=Math.max(2,Math.round(w/3.6)),bz=Math.max(2,Math.round(d/3.6));
   const roof=M('#8d8a84');
   const m=new T.Mesh(new T.BoxGeometry(w,h,d),[facade(side,bz,floors),facade(side,bz,floors),roof,roof,facade(front,bx,floors),facade(front,bx,floors)]);
-  m.position.set(x,h/2,z);if(frame)m.applyMatrix4(frame);m.castShadow=m.receiveShadow=true;out.add(m);
+  m.position.set(x,h/2,z);if(frame)m.applyMatrix4(frame);m.castShadow=m.receiveShadow=true;out.add(m);architecturalBuildings.push(m);
   box(out,TRIM,x,h+.35,z,w+1,.7,d+1);box(out,'#77756f',x,h+.75,z,w-.8,.15,d-.8);
   for(let i=0;i<3;i++){const tx=x-w/4+i*2.1,tz=z-d/4;cyl(out,'#26282a',tx,h+1.9,tz,1.7,2);}
   box(out,'#dcd9d0',x+w/4,h+2,z+d/5,4.5,2.6,4);box(out,TRIM,x+w/4,h+3.45,z+d/5,5.2,.35,4.7);
@@ -1032,7 +1035,7 @@ const legs=[-.11,.11].map(x=>{const a=joint(hip,x,0);part(a,C,pants,.16,.22,.16,
 const arms=[-.27,.27].map(x=>{const a=joint(hip,x,.56);part(a,C,shirt,.11,.14,.11,0,-.14);const e=joint(a,0,-.3);part(e,C,skin,.085,.14,.085,0,-.13);return[a,e];});
 const b=new T.Mesh(blobG,blobM);b.rotation.x=-Math.PI/2;b.position.y=.09;o.add(b);o.u={hip,legs,arms,ph:0,t:0};return o;}
 function anim(o,sp,dt){const u=o.u,run=cl((sp-3)/2,0,1),A=sp<.15?0:.45+.35*run;u.t+=dt;if(A)u.ph+=sp*dt*Math.PI*2/(3.4*Math.sin(A)*(1+run*.6));
-let h=0;u.legs.forEach(([a,k],i)=>{const p=u.ph+i*Math.PI,x=A*Math.sin(p),kn=A?Math.max(0,-Math.cos(p))*(.8+run):0,w=1-Math.exp(-dt*14);a.rotation.x+=(-x-a.rotation.x)*w;k.rotation.x+=(kn-k.rotation.x)*w;h=Math.max(h,.43*Math.cos(a.rotation.x)+.47*Math.cos(a.rotation.x+k.rotation.x));});
+let h=0;u.legs.forEach(([a,k],i)=>{const p=u.ph+i*Math.PI,w=1-Math.exp(-dt*14),lift=A?Math.max(0,Math.sin(p))*(.10+run*.08):0,ik=solveLeg(A*.27*Math.cos(p),.88-lift);a.rotation.x+=(ik.hip-a.rotation.x)*w;k.rotation.x+=(ik.knee-k.rotation.x)*w;h=Math.max(h,.43*Math.cos(a.rotation.x)+.47*Math.cos(a.rotation.x+k.rotation.x));});
 u.arms.forEach(([a,e],i)=>{a.rotation.x=A*.9*Math.sin(u.ph+i*Math.PI);a.rotation.z=(i?1:-1)*.07;e.rotation.x=-.2-run;});
 u.hip.position.y=h+(A?0:Math.sin(u.t*2)*.006);u.hip.rotation.x=run*.18;}
 
@@ -1193,7 +1196,7 @@ if(gain)gain.gain.value=wet?.8:.25;tufts.visible=qs.selectedIndex>0&&cam.positio
 /* character customization */
 ui.insertAdjacentHTML('beforeend',`<br>Character <select id="cg"><option>Boy</option><option>Girl</option></select><br>Outfit <select id="co"><option>Shirt</option><option>Panjabi / Kameez</option><option>Lab coat</option></select><br>Colour <input type="color" id="cc" value="#0f6b45"> Pants <input type="color" id="cp" value="#22304a"><br>Bag <select id="cb"><option value="#b6351f">Red</option><option value="#1d4e89">Blue</option><option value="#222222">Black</option><option value="">None</option></select><br><label>Own 3D model (.glb) <input type="file" id="cf" accept=".glb" style="width:190px"></label>`);
 ui.style.maxHeight='62vh';ui.style.overflowY='auto';
-let mixer=null,model=null,acts={},cur=null;
+let mixer=null,model=null,acts={},cur=null,groundIK=null;
 const dress=()=>{const girl=$('#cg').selectedIndex==1,use3d=$('#cg').value=='3D Walker',fit=$('#co').selectedIndex,top=fit==2?'#f4f4f4':$('#cc').value,n=person(top,$('#cp').value,$('#cb').value||null),h=n.u.hip,skin='#b97f5a';
 part(h,C,skin,.11,.07,.11,0,.68);part(h,S,skin,.045,.065,.055,0,.84,.13);part(h,G,'#7a3b35',.07,.015,.012,0,.78,.12);
 for(const s of[-1,1]){part(h,S,skin,.04,.07,.04,s*.13,.86);part(h,G,'#17110e',.065,.014,.015,s*.06,.91,.12);part(h,S,top,.15,.14,.19,s*.21,.54);}
@@ -1203,7 +1206,7 @@ if(girl){part(h,C,'#17110e',.24,.22,.12,0,.72,-.12);part(h,S,'#17110e',.16,.16,.
 me.clear();me.add(...(use3d&&model?[model]:n.children));me.u=n.u;if(girl)me.scale.setScalar(.95);else me.scale.setScalar(1);};
 for(const i of['#cg','#co','#cc','#cp','#cb'])$(i).onchange=dress;dress();
 $('#cf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const[{GLTFLoader},{MeshoptDecoder}]=await Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/libs/meshopt_decoder.module.js')]);const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);const g=await loader.parseAsync(await f.arrayBuffer(),'');
-const bb=new T.Box3().setFromObject(g.scene),k=1.75/(bb.max.y-bb.min.y);model=new T.Group();g.scene.scale.multiplyScalar(k);g.scene.position.y=-bb.min.y*k;model.add(g.scene);mixer=new T.AnimationMixer(g.scene);acts={};cur=null;
+const bb=new T.Box3().setFromObject(g.scene),k=1.75/(bb.max.y-bb.min.y);model=new T.Group();g.scene.scale.multiplyScalar(k);g.scene.position.y=-bb.min.y*k;model.add(g.scene);mixer=new T.AnimationMixer(g.scene);groundIK=createGroundIK(T,g.scene);acts={};cur=null;
 for(const n of['idle','walk','run']){const c=g.animations.find(a=>a.name.toLowerCase().includes(n));if(c)acts[n]=mixer.clipAction(c);}dress();}catch(err){alert('Could not load this model.');}};
 
 /* interiors */
@@ -1250,7 +1253,7 @@ if(friend){if(pl.distanceTo(friend.m.position)>4)bye();return;}
 const f=[...npcs,...extra].find(f=>f.m.visible&&f.m.position.distanceTo(pl)<2.6);if(f)todo=['💬 Talk (E)',()=>chat(f)];};
 act.onclick=()=>{if(todo){const f=todo[1];bye();f();}};addEventListener('keydown',e=>{if(e.key.toLowerCase()=='e'&&todo)act.onclick();});
 const world=dt=>{drive(dt);look();act.hidden=!todo;if(todo&&act.textContent!=todo[0])act.textContent=todo[0];
-if(model&&mixer){const n=spd<.15?'idle':spd>3.5?'run':'walk',a=acts[n]||acts.walk;if(a!=cur){cur?.fadeOut(.2);a?.reset().fadeIn(.2).play();cur=a;}mixer.update(dt);}};
+if(model&&mixer){const n=spd<.15?'idle':spd>3.5?'run':'walk',a=acts[n]||acts.walk;if(a!=cur){cur?.fadeOut(.2);a?.reset().fadeIn(.2).play();cur=a;}mixer.update(dt);if(groundIK&&model.parent===me&&mode==='walk')groundIK(me.position.y);}};
 window.__x={doors,rooms,cars,go_,npcs,pl};
 /* corridor looks out over the real campus */
 {cor.background=null;const c2=new T.PerspectiveCamera(),dr=doors[4],Y=new V3_(0,1,0),
@@ -1272,7 +1275,7 @@ const near=(n,r0=6)=>{const[,px,pz]=PLACES.find(p=>p[0]==n);for(let r=r0;r<50;r+
 const[cat,aide,walker,tram,drone_,kelp,grass]=await Promise.all(['cat','aide','walker','tram','drone','kelp','grass'].map(load));
 const decor=[],cats=[],lawns=[],fa={},fw=new V3_(),last=new V3_();let fly=null,fm=null,fc=null;
 if(walker){ /* player, plus the seated bench students */
-model=new T.Group();const s=SU.clone(walker.scene);s.traverse(o=>o.frustumCulled=false);const b=new T.Box3().setFromObject(walker.scene),k=1.75/(b.max.y-b.min.y);s.scale.multiplyScalar(k);model.add(s);mixer=new T.AnimationMixer(s);acts={};cur=null;
+model=new T.Group();const s=SU.clone(walker.scene);s.traverse(o=>o.frustumCulled=false);const b=new T.Box3().setFromObject(walker.scene),k=1.75/(b.max.y-b.min.y);s.scale.multiplyScalar(k);model.add(s);mixer=new T.AnimationMixer(s);groundIK=createGroundIK(T,s);acts={};cur=null;
 for(const[n,c]of[['idle','Idle'],['walk','Walk'],['run','Run']]){const a=walker.animations.find(a=>a.name==c);if(a)acts[n]=mixer.clipAction(a);}
 $('#cg').add(new Option('3D Walker'));$('#cg').value='3D Walker';dress();
 for(const e of extra.filter(e=>e.sit&&e.bench)){const w=make(walker,1.75,'SitIdle');w.position.copy(e.m.position);w.rotation.copy(e.m.rotation);out.remove(e.m);e.m=w;}}
@@ -1296,10 +1299,10 @@ lawns.push({pair,n:l.length,x:l.reduce((s,p)=>s+p[0],0)/l.length,z:l.reduce((s,p
 if(kelp){const[,fx,fz]=PLACES.find(p=>p[0]=='Fountain');for(let i=0;i<6;i++){const w=make(kelp,1.1,'Idle');w.position.set(fx+Math.cos(i*1.05)*1.8,.55,fz+Math.sin(i*1.05)*1.8);decor.push(w);}}
 /* waving national flag: 10:6, red disc radius 1/5 of length, centre 9/20 from the hoist */
 const flagTex=(()=>{const c=document.createElement('canvas');c.width=500;c.height=300;const g=c.getContext('2d');g.fillStyle='#006a4e';g.fillRect(0,0,500,300);g.fillStyle='#f42a41';g.beginPath();g.arc(225,150,100,0,7);g.fill();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;})();
-const fg=new T.PlaneGeometry(3.5,2.1,28,14);fg.translate(1.75,0,0);const base=fg.attributes.position.array.slice();
+const cloth=createCloth();const fg=new T.PlaneGeometry(3.5,2.1,cloth.columns,cloth.rows);fg.attributes.position.array.set(cloth.positions);
 const flag=new T.Mesh(fg,new T.MeshLambertMaterial({map:flagTex,side:T.DoubleSide,emissive:'#333',emissiveMap:flagTex}));
 {const[x0,z0]=P(668,500),a=131*Math.PI/180,u=.75,v=21;flag.position.set(x0+u*Math.cos(a)+v*Math.sin(a),10.7,z0-u*Math.sin(a)+v*Math.cos(a));flag.rotation.y=a;out.add(flag);}
-const wave=t=>{const p=fg.attributes.position;for(let i=0;i<p.count;i++){const x=base[i*3],y=base[i*3+1],k=x/3.5;p.setXYZ(i,x-.12*k*k,y+Math.sin(x*1.7-t*4)*.09*k-.2*k*k,Math.sin(x*2.4-t*6+y*.8)*.28*k);}p.needsUpdate=true;fg.computeVertexNormals();};
+let clothNormals=0;const wave=dt=>{fg.attributes.position.array.set(cloth.step(dt,uWind.value));fg.attributes.position.needsUpdate=true;if((clothNormals+=dt)>.067){clothNormals=0;fg.computeVertexNormals();}};
 
 /* cricket pitch: on the walkway in front of the Library */
 {const g=new T.Group();g.position.set(-43.6,.27,-20.8);g.rotation.y=.17;part(g,G,'#1f74d8',3,.04,18);for(const z of[-7.5,7.5]){part(g,G,'#ffffff',2.6,.05,.12,0,.01,z);for(const x of[-.12,0,.12])part(g,G,'#d9b25f',.05,.72,.05,x,.38,z*1.12);}out.add(g);window.__pitch=g.position;}
@@ -1319,7 +1322,7 @@ if(!at_)return;const w=make(g,.7),p=player(g,w);w.position.set(at_[0],.07,at_[1]
 const ray=new T.Raycaster(),down=new V3_(0,-1,0),floor=out.children.filter(o=>o.isMesh&&(o.isInstancedMesh?o.geometry==geo.box||o.geometry==geo.hex:/Plane|Shape/.test(o.geometry.type)));
 let gy=0,gt=0;const ground_=dt=>{if(scene!=out){const U=scene.userData;if(!U.hf){gy=0;return 0;}const h=U.hf(pl.x,pl.z);if(h!=null)U.y=h;return gy=U.y;}if((gt-=dt)<0){gt=.08;ray.set(new V3_(pl.x,.9,pl.z),down);ray.far=1.4;const h=ray.intersectObjects(floor,false)[0];gt_=h?h.point.y:0;}gy+=(gt_-gy)*Math.min(1,dt*14);return gy;};let gt_=0;
 if(model&&mixer){let low=0;const sm=[];model.traverse(o=>{if(o.isSkinnedMesh)sm.push(o);});for(const a of Object.values(acts)){a.reset().play();for(let i=0;i<10;i++){mixer.setTime(a.getClip().duration*i/10);model.updateMatrixWorld(true);for(const s of sm){s.skeleton.update();s.computeBoundingBox();low=Math.min(low,new T.Box3().copy(s.boundingBox).applyMatrix4(s.matrixWorld).min.y-model.getWorldPosition(new V3_()).y);}}a.stop();}mixer.setTime(0);cur=null;model.children[0].position.y-=Math.max(low,-.25);}
-let ft_=0;var extraLoop=dt=>{ft_+=dt;wave(ft_);
+let ft_=0;var extraLoop=dt=>{ft_+=dt;wave(dt);
 const flyFar=[90,165,260][qs.selectedIndex],catFar=[60,105,170][qs.selectedIndex];
 for(const f of flyers){f.a+=f.v/f.r*dt;const s=Math.sign(f.v);f.w.position.set(Math.cos(f.a)*f.r,f.h+Math.sin(ft_+f.r)*1.5,Math.sin(f.a)*f.r);f.w.rotation.y=Math.atan2(-Math.sin(f.a)*s,Math.cos(f.a)*s);const d=cam.position.distanceTo(f.w.position);f.w.visible=(qs.selectedIndex>0||f.r<40)&&d<flyFar;if(f.w.visible){f.p.play(Math.sin(ft_*.4+f.r)>.6?'Glide':'Fly');f.p.m.update(dt);}}
 for(const c of hallCats){const d=cam.position.distanceTo(c.w.position);c.w.visible=d<catFar;if((c.t-=dt)<0){c.t=5+Math.random()*4;c.p.play(['SitIdle','Groom','LieIdle','LookAround','Idle'][++c.i%5]);}if(c.w.visible&&d<90)c.p.m.update(dt);}
@@ -1460,7 +1463,10 @@ const prev=upgrade;upgrade=dt=>{prev(dt);ui.style.display='';mb.hidden=mode=='dr
 /* opening overview: slow orbit until the visitor touches anything */
 ctl.autoRotate=true;ctl.autoRotateSpeed=.35;for(const n of['pointerdown','wheel','keydown'])addEventListener(n,()=>ctl.autoRotate=false,{capture:true,passive:true});
 window.__ui={mb,menu,places};}
-setTime(7);window.__dbg={pl,me,npcs,lm,extra,uWet,uSnow};}
+setTime(7);
+const presentation=installPresentation(T,{out,cam,ctl,R,go,getMode:()=>mode,getScene:()=>scene,getPlayer:()=>pl,getQuality:()=>qs.selectedIndex,getTime:()=>hour,setTime:h=>{hour=target=Number(h);slider.value=hour;auto.checked=false;setTime(hour);timeB.forEach(b=>b.classList.toggle('on',Number(b.dataset.h)===hour));},buildings:architecturalBuildings});
+const visualUpgrade=upgrade;upgrade=dt=>{visualUpgrade(dt);presentation.update(dt);};
+window.__dbg={pl,me,npcs,lm,extra,uWet,uSnow};}
 await ldStep(98,'Ready');
 upgrade(0);draw();
 ldDone();
