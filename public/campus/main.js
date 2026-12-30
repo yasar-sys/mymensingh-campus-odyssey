@@ -1250,13 +1250,7 @@ const way=[[-420,-36],[-270,-77],[-170,-104],[-70,-137],[10,-148],[70,-164],[137
 const lanes=(p,o=2.8)=>{const side=(q,k)=>q.map((v,i)=>{const a=q[Math.max(0,i-1)],b=q[Math.min(q.length-1,i+1)],L=Math.hypot(b[0]-a[0],b[1]-a[1]);return new T.Vector3(v[0]+(b[1]-a[1])/L*o*k,.16,v[1]-(b[0]-a[0])/L*o*k);});return new T.CatmullRomCurve3([...side(p,1),...side([...p].reverse(),1)],true,'centripetal');};
 const routes=[lanes(way),lanes([[11,-128],[35,-99],[62,-68],[95,-31],[128,9],[216,114]])];
 
-const wheels=(g,xs,zs,d)=>{for(const x of xs)for(const z of zs){const w=part(g,geo.cyl,'#151515',d,.3,d,x,d/2,z);w.rotation.z=Math.PI/2;}};
-const cars=[[0,'car',11],[0,'bus',8],[0,'auto',6],[0,'car',13],[0,'bike',10],[0,'car',9],[1,'auto',6],[1,'car',8],[1,'bus',7],[1,'auto',5],[2,'auto',3.5],[2,'car',3.5]].filter(c=>routes[c[0]]).map(([r,type,v],i)=>{const g=new T.Group();
-if(type=='bike'){part(g,G,'#c0392b',.25,.35,1.1,0,.65,0);part(g,C,'#345',.35,.35,.3,0,1.25,-.1);part(g,S,'#111',.3,.3,.3,0,1.8,-.05);wheels(g,[0],[-.55,.55],.7);}
-else if(type=='bus'){part(g,G,'#c92f2a',2.3,1.9,7,0,1.55,0);part(g,G,'#9cc4dd',2.35,.7,6.4,0,1.95,0);wheels(g,[-1.1,1.1],[-2.3,2.3],.95);}
-else if(type=='auto'){part(g,G,'#2f8a4a',1.4,.8,2.3,0,.75,0);part(g,G,'#2f8a4a',1.45,.15,2,0,2,-.1);for(const x of[-.65,.65])for(const z of[-1,.7])part(g,G,'#222a30',.08,.8,.08,x,1.55,z);wheels(g,[-.65,.65],[-.75],.65);wheels(g,[0],[.9],.65);}
-else{const c=['#f1f1f1','#1f618d','#f4b400'][i%3];part(g,G,c,1.9,.7,4,0,.75,0);part(g,G,'#9cc4dd',1.7,.65,2,0,1.4,-.2);wheels(g,[-.95,.95],[-1.3,1.3],.7);}
-out.add(g);const path=routes[r],L=path.getLength();return{g,type,path,L,v,s:L*((i*.173)%1)};});
+const cars=[]; /* filled with 3D models once they load */
 const tan=new T.Vector3();
 /* gate guard, just inside, beside the booth */
 const guard=new T.Group(),gp=[gate.x-gate.ex*1.8-gate.nx*3.5,gate.z-gate.ez*1.8-gate.nz*3.5];
@@ -1400,8 +1394,11 @@ const c=document.createElement('canvas');c.width=1024;c.height=128;const q=c.get
 const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;
 for(const side of[-1,1]){const L=Math.min(z.z*.85,7),b=new T.Mesh(new T.PlaneGeometry(L,L/8),new T.MeshBasicMaterial({map:tx}));b.position.set(side*(z.x/2+.06),1.35,0);b.rotation.y=side*Math.PI/2;g.add(b);}
 out.add(g);solid(bx,bz,z.x,z.z,g.rotation.y);window.__bus={x:bx,z:bz,nx:gate.nx,nz:gate.nz,v,w:z.x,len:z.z};}
-{let n=0;const bm=[bmw88,bmw09,bmw1m].filter(Boolean);cars.forEach(k=>{const src=k.type=='car'?bm[n++%bm.length]:k.type=='bike'?pulsar:null;if(!src)return;
-const m=put(src,k.type=='car'?1.45:k.type=='bike'?1.15:2.9),z=m.userData.size;if(z&&z.x>z.z)m.rotation.y=Math.PI/2;k.g.clear();k.g.add(m);});}
+Promise.all(['bmw73','ural','uaz','pickup','cng'].map(load)).then(([bmw73,ural,uaz,pickup,cng])=>{
+/* [model, height in metres]; CNG appears often, as on a real Bangladeshi road */
+const fleet=[[cng,1.8],[bmw88,1.45],[cng,1.8],[ural,3],[bmw73,1.45],[pulsar,1.15],[cng,1.8],[uaz,1.9],[bmw09,1.45],[pickup,2.9],[bmw1m,1.45]].filter(f=>f[0]);
+if(!fleet.length)return;let n=0;routes.slice(0,2).forEach((path,r)=>{const L=path.getLength(),count=Math.min(r?18:22,Math.floor(L/18));
+for(let i=0;i<count;i++){const[src,h]=fleet[n++%fleet.length],m=put(src,h),z=m.userData.size;if(z.x>z.z)m.rotation.y=Math.PI/2;const g=new T.Group();g.add(m);out.add(g);cars.push({g,path,L,v:r?8:10,s:L*i/count});}});});
 /* laptop students sitting around campus */
 if(student)for(const[n,r]of[['Library',11],['CSE Building',10],['Fountain',7]]){const[x,z]=near(n,r),w=put(student,1);w.position.set(x,.02,z);w.rotation.y=Math.atan2(-25-x,-7-z);out.add(w);trunks.push([x,z]);extra.push({m:w,sit:1});}
 /* AC outdoor units bracketed to the end walls of the largest buildings */
