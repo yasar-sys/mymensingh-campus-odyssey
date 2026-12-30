@@ -29,12 +29,12 @@ button.on{background:#b6351f;color:#fff}
 @media(max-width:600px){button{padding:10px 13px;font-size:13px}#side{gap:8px}#side button{width:56px;height:52px;font-size:11px}#times button{padding:9px 10px}#about{right:76px}}
 #stick{position:fixed;left:calc(20px + env(safe-area-inset-left,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));width:132px;height:132px;border-radius:50%;background:#0004;border:2px solid #fffc;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;z-index:6}
 #stick i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0005;pointer-events:none}
-#run{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(112px + env(safe-area-inset-bottom,0px));width:80px;height:80px;border-radius:50%;padding:0;font-size:15px;font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;z-index:6;box-shadow:0 4px 16px #0004}
+#run,#jump{position:fixed;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(112px + env(safe-area-inset-bottom,0px));width:80px;height:80px;border-radius:50%;padding:0;font-size:15px;font-weight:700;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;z-index:6;box-shadow:0 4px 16px #0004}
 #act{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(108px + env(safe-area-inset-bottom,0px));z-index:7;min-height:54px;min-width:156px;border:0;border-radius:16px;padding:14px 24px;background:#b6351f;color:#fff;font:700 16px system-ui,sans-serif;box-shadow:0 6px 20px #0005;touch-action:manipulation;white-space:nowrap}
 #act:active{transform:translateX(-50%) scale(.95)}
 #talk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(176px + env(safe-area-inset-bottom,0px));z-index:7;width:min(340px,calc(100vw - 28px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));background:#fff;color:#111;border-radius:16px;padding:14px;font:14px system-ui,sans-serif;box-shadow:0 8px 26px #0006}
 #talk button{min-height:46px;font-size:14px;box-shadow:none}
-#stick[hidden],#run[hidden],#act[hidden],#talk[hidden],#tourbar[hidden],#views[hidden]{display:none}
+#stick[hidden],#run[hidden],#jump[hidden],#act[hidden],#talk[hidden],#tourbar[hidden],#views[hidden]{display:none}
 #tourbar{display:flex;align-items:center;gap:6px;background:#fff;color:#1c1c1c;border-radius:14px;padding:4px;box-shadow:0 2px 10px #0003}
 #tourbar button{box-shadow:none;padding:11px 14px}
 #tName{min-width:140px;text-align:center;font:600 14px system-ui,sans-serif}
@@ -71,7 +71,7 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
  #more{display:grid;grid-template-columns:repeat(3,1fr);width:100%;box-sizing:border-box;max-height:34vh;overscroll-behavior:contain}
  #more button{padding:10px 4px;white-space:normal;line-height:1.15}
  #stick{width:136px;height:136px;bottom:calc(28px + env(safe-area-inset-bottom,0px))}
- #run{width:84px;height:84px;bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+ #run,#jump{width:84px;height:84px;bottom:calc(48px + env(safe-area-inset-bottom,0px))}
  #act{bottom:calc(112px + env(safe-area-inset-bottom,0px));min-height:56px;min-width:168px;padding:14px 26px}
 }
 /* phone held sideways */
@@ -81,7 +81,7 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
  #ui{gap:4px;padding-top:2px}#views{flex-wrap:nowrap;justify-content:flex-start}
  #more{max-height:36vh;overflow-y:auto}
  #stick{bottom:calc(22px + env(safe-area-inset-bottom,0px));left:calc(20px + env(safe-area-inset-left,0px));width:118px;height:118px}#stick i{width:48px;height:48px;margin:-24px 0 0 -24px}
- #run{bottom:calc(36px + env(safe-area-inset-bottom,0px));right:calc(20px + env(safe-area-inset-right,0px));width:74px;height:74px;font-size:14px}
+ #run,#jump{bottom:calc(36px + env(safe-area-inset-bottom,0px));right:calc(20px + env(safe-area-inset-right,0px));width:74px;height:74px;font-size:14px}
  #act{bottom:calc(22px + env(safe-area-inset-bottom,0px));min-height:52px;padding:12px 24px}
  #talk{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
  #about{top:68px;right:calc(12px + env(safe-area-inset-right,0px))}
@@ -111,12 +111,13 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
 #lostb{min-height:52px;padding:12px 28px;border-radius:14px;background:#b6351f;color:#fff;font:700 15px system-ui,sans-serif}
 #stats{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:12;padding:5px 9px;border-radius:8px;background:#000a;color:#9ef5a8;font:600 11px ui-monospace,monospace;pointer-events:none;white-space:nowrap}
 #mpill[hidden],#toast[hidden],#lost[hidden],#stats[hidden]{display:none}
+#jump{transform:translateY(-96px)}
 </style>
 </head>
 <body>
 <div id="top"><img id="logo" alt="Mymensingh Engineering College logo" src="campus/logo.jpg" style="float:left;width:58px;height:58px;border-radius:50%;margin:0 10px 4px 0;background:#fff"><h1>Mymensingh Engineering College</h1><p>ময়মনসিংহ ইঞ্জিনিয়ারিং কলেজ</p><p id="credit">Developed by <a href="https://www.facebook.com/share/1agYsETN7G/" target="_blank" rel="noopener noreferrer" style="pointer-events:auto;color:inherit;text-decoration:underline">Samin Yasar Sunny</a><br>Credit: <a href="https://www.facebook.com/share/1Kn4rqNVgz/" target="_blank" rel="noopener noreferrer" style="pointer-events:auto;color:inherit;text-decoration:underline">Kamrul Hasan Maruf</a></p><p id="hint">Drag to turn · pinch to zoom · two fingers to move</p></div>
 <div id="stick" hidden><i></i></div>
-<button id="run" hidden>Run</button>
+<button id="run" hidden>Run</button><button id="jump" hidden>Jump 🦘</button>
 <div id="film" hidden><div id="fade"></div><div class="bar"></div><div class="bar low"><i id="prog"></i></div><div id="card"><h2 id="cTitle"></h2><p id="cSub"></p></div><button id="skip">Skip ⏭</button></div>
 <div id="side"><button id="drone"><b>🎬</b>Drone</button><button id="tour"><b>▶</b>Tour</button><button id="walk"><b>🚶</b>Walk</button><button id="names" class="on"><b>📍</b>Names</button><button id="info"><b>ⓘ</b>About</button></div>
 <div id="about" hidden><p>MEC Campus 3D is an unofficial interactive model of Mymensingh Engineering College, Bangladesh. Explore the academic buildings, residential halls, library, Central Mosque, Shaheed Minar, walkways and nearby roads from any angle. Jump between preset views, switch from morning to night, take a guided tour or walk around the campus yourself. You can also step inside a classroom with whiteboards and wooden chairs, or stroll along a corridor. Building names can be shown or hidden. The model was built from photographs and maps, so layouts, sizes and details are estimates. It is meant for visitors, students and anyone curious about MEC.</p><p><b>Developed by <a href="https://www.facebook.com/share/1agYsETN7G/" target="_blank" rel="noopener noreferrer" style="pointer-events:auto;color:inherit;text-decoration:underline">Samin Yasar Sunny</a><br>Credit: <a href="https://www.facebook.com/share/1Kn4rqNVgz/" target="_blank" rel="noopener noreferrer" style="pointer-events:auto;color:inherit;text-decoration:underline">Kamrul Hasan Maruf</a></b></p></div>
