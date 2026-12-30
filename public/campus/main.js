@@ -17,6 +17,9 @@ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const mats={};
 const M=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial({color:c}));
 const out=new T.Scene(),cls=new T.Scene(),cor=new T.Scene();
+/* reflective glass: two cube targets, so a capture never samples the texture it is drawing into */
+const envRT=[0,1].map(()=>new T.WebGLCubeRenderTarget(256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})),glassMats=[],GLASS=['#232a30','#242c31','#2a3034'];
+const mirror=(m,r)=>{m.envMap=envRT[0].texture;m.combine=T.MixOperation;m.reflectivity=r;glassMats.push(m);return m;},glazed={};
 
 /* instanced primitives: one draw call per shape+colour+scene */
 const geo={box:new T.BoxGeometry(1,1,1),cyl:new T.CylinderGeometry(.5,.5,1,14),ball:new T.IcosahedronGeometry(.5,1),hex:new T.CylinderGeometry(.5,.5,1,6),leaf:new T.ConeGeometry(.5,1,4)};
@@ -35,10 +38,10 @@ function facade(style,bays,floors){
   const key=style+bays+'_'+floors;if(cache[key])return cache[key];
   const W=64,H=64,c=document.createElement('canvas'),e=document.createElement('canvas');
   c.width=e.width=bays*W;c.height=e.height=floors*H;
-  const g=c.getContext('2d'),l=e.getContext('2d');l.fillStyle='#000';l.fillRect(0,0,e.width,e.height);
+  const g=c.getContext('2d'),l=e.getContext('2d'),q=(c.mask=Object.assign(document.createElement('canvas'),{width:c.width,height:c.height})).getContext('2d');q.fillStyle='#000';q.fillRect(0,0,c.width,c.height);l.fillStyle='#000';l.fillRect(0,0,e.width,e.height);
   const base=style=='white'?'#d9dcdc':style=='greyw'?'#b7bec2':style=='gallery'?'#c5665a':style=='admin'?'#e6e0c6':BRICK;g.fillStyle=base;g.fillRect(0,0,c.width,c.height);
   if(style=='acad'||style=='hostel'||style=='plain')for(let y=0;y<c.height;y+=4)for(let x=(y%8)*1.5;x<c.width;x+=12){g.fillStyle=`rgba(${rnd()<.5?'60,15,5':'255,170,130'},${rnd()*.18})`;g.fillRect(x,y,11,3);}
-  const win=(x,y,w,h)=>{g.fillStyle='#202c35';g.fillRect(x,y,w,h);g.fillStyle='#46606f';g.fillRect(x+2,y+2,w/2-3,h-4);if(rnd()<.45){l.fillStyle=rnd()<.7?'#ffc873':'#dceaff';l.fillRect(x+2,y+2,w-4,h-4);}};
+  const win=(x,y,w,h)=>{q.fillStyle='#fff';q.fillRect(x+2,y+2,w-4,h-4);g.fillStyle='#202c35';g.fillRect(x,y,w,h);g.fillStyle='#46606f';g.fillRect(x+2,y+2,w/2-3,h-4);if(rnd()<.45){l.fillStyle=rnd()<.7?'#ffc873':'#dceaff';l.fillRect(x+2,y+2,w-4,h-4);}};
   for(let f=0;f<floors;f++)for(let b=0;b<bays;b++){
     const x=b*W,y=f*H;
     if(style=='admin'){
@@ -800,7 +803,9 @@ box(K,'#a8404a',-4.6,1.5,-6,.6,8,3);for(let i=0;i<180;i++)rnd();
 
 /* build instances */
 await ldStep(90,'Finalizing geometry');
-for(const{sc,g,c,l}of bins.values()){const m=new T.InstancedMesh(geo[g],M(c),l.length);l.forEach((x,i)=>m.setMatrixAt(i,x));m.computeBoundingSphere();m.castShadow=m.receiveShadow=true;sc.add(m);}
+for(const{sc,g,c,l}of bins.values()){const m=new T.InstancedMesh(geo[g],M(c),l.length);l.forEach((x,i)=>m.setMatrixAt(i,x));m.computeBoundingSphere();m.castShadow=m.receiveShadow=true;sc.add(m);if(sc===out&&GLASS.includes(c))m.material=glazed[c]||(glazed[c]=mirror(new T.MeshLambertMaterial({color:'#7d97a8'}),.75));}
+/* painted facade windows: mirror only where the mask marks glass */
+for(const m of facadeMats){const k=m.map&&m.map.image.mask;if(k){m.specularMap=new T.CanvasTexture(k);mirror(m,.6);m.needsUpdate=true;}}
 
 /* light and time of day */
 const hemi=new T.HemisphereLight(0xffffff,0x556644,1.6),sun=new T.DirectionalLight(0xffffff,2);
@@ -1402,7 +1407,11 @@ if(!at_)return;const w=make(g,.7),p=player(g,w);w.position.set(at_[0],.07,at_[1]
 const ray=new T.Raycaster(),down=new V3_(0,-1,0),floor=out.children.filter(o=>o.isMesh&&(o.isInstancedMesh?o.geometry==geo.box||o.geometry==geo.hex:/Plane|Shape/.test(o.geometry.type)));
 let gy=0,gt=0;const ground_=dt=>{if(scene!=out){const U=scene.userData;if(!U.hf){gy=0;return 0;}const h=U.hf(pl.x,pl.z);if(h!=null)U.y=h;return gy=U.y;}if((gt-=dt)<0){gt=.08;ray.set(new V3_(pl.x,.9,pl.z),down);ray.far=1.4;const h=ray.intersectObjects(floor,false)[0];gt_=h?h.point.y:0;}gy+=(gt_-gy)*Math.min(1,dt*14);return gy;};let gt_=0;
 if(model&&mixer){let low=0;const sm=[];model.traverse(o=>{if(o.isSkinnedMesh)sm.push(o);});for(const a of Object.values(acts)){a.reset().play();for(let i=0;i<10;i++){mixer.setTime(a.getClip().duration*i/10);model.updateMatrixWorld(true);for(const s of sm){s.skeleton.update();s.computeBoundingBox();low=Math.min(low,new T.Box3().copy(s.boundingBox).applyMatrix4(s.matrixWorld).min.y-model.getWorldPosition(new V3_()).y);}}a.stop();}mixer.setTime(0);cur=null;model.children[0].position.y-=Math.max(low,-.25);}
-let ft_=0;var extraLoop=dt=>{ft_+=dt;wave(dt);radar(dt);feet();
+let ft_=0;const cubes=envRT.map(t=>{const c=new T.CubeCamera(1,1500,t);c.position.set(-25,12,-7);return c;});let envI=0,envKey='',envT=0;
+/* recapture only when the sky or weather changes */
+const reflect=dt=>{if((envT-=dt)>0||scene!=out)return;envT=1.5;const key=sky.material.uniforms.a.value.getHex()+':'+ws.selectedIndex;if(key==envKey)return;envKey=key;envI^=1;
+const at=sky.position.clone();sky.position.copy(cubes[envI].position);cubes[envI].update(R,out);sky.position.copy(at);for(const m of glassMats)m.envMap=envRT[envI].texture;};
+var extraLoop=dt=>{reflect(dt);ft_+=dt;wave(dt);radar(dt);feet();
 const flyFar=[90,165,260][qs.selectedIndex],catFar=[60,105,170][qs.selectedIndex];
 for(const f of flyers){f.a+=f.v/f.r*dt;const s=Math.sign(f.v);f.w.position.set(Math.cos(f.a)*f.r,f.h+Math.sin(ft_+f.r)*1.5,Math.sin(f.a)*f.r);f.w.rotation.y=Math.atan2(-Math.sin(f.a)*s,Math.cos(f.a)*s);const d=cam.position.distanceTo(f.w.position);f.w.visible=(qs.selectedIndex>0||f.r<40)&&d<flyFar;if(f.w.visible){f.p.play(Math.sin(ft_*.4+f.r)>.6?'Glide':'Fly');f.p.m.update(dt);}}
 for(const c of hallCats){const d=cam.position.distanceTo(c.w.position);c.w.visible=d<catFar;if((c.t-=dt)<0){c.t=5+Math.random()*4;c.p.play(['SitIdle','Groom','LieIdle','LookAround','Idle'][++c.i%5]);}if(c.w.visible&&d<90)c.p.m.update(dt);}

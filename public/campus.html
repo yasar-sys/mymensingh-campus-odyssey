@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>MEC Campus 3D</title>
-<meta name="claude:search" content="An interactive 3D model of the Mymensingh Engineering College campus, developed by Samin Yasar Sunny, with credit to Kamrul Hasan Maruf. Rotate and zoom, jump between views, change the time of day, take a guided flight or walk around, and look inside a classroom and corridor.">
+<meta name="claude:search" content="An interactive 3D model of the Mymensingh Engineering College campus, developed by Samin Yasar Sunny. Rotate and zoom, jump between views, change the time of day, take a guided flight or walk around, and look inside a classroom and corridor.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#9ec9ee;font-family:system-ui,sans-serif;color:#fff}
 canvas{display:block;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -115,7 +115,7 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
 </style>
 </head>
 <body>
-<div id="top"><img id="logo" alt="Mymensingh Engineering College logo" src="campus/logo.jpg" style="float:left;width:58px;height:58px;border-radius:50%;margin:0 10px 4px 0;background:#fff"><h1>Mymensingh Engineering College</h1><p>ময়মনসিংহ ইঞ্জিনিয়ারিং কলেজ</p><p id="credit">Developed by <a href="https://www.facebook.com/share/1agYsETN7G/" target="_blank" rel="noopener noreferrer" style="pointer-events:auto;color:inherit;text-decoration:underline">Samin Yasar Sunny</a><br>Credit: <a href="https://www.facebook.com/share/1Kn4rqNVgz/" target="_blank" rel="noopener noreferrer" style="pointer-events:auto;color:inherit;text-decoration:underline">Kamrul Hasan Maruf</a></p><p id="hint">Drag to turn · pinch to zoom · two fingers to move</p></div>
+<div id="top"><img id="logo" alt="Mymensingh Engineering College logo" src="campus/logo.jpg" style="float:left;width:58px;height:58px;border-radius:50%;margin:0 10px 4px 0;background:#fff"><h1>Mymensingh Engineering College</h1><p>ময়মনসিংহ ইঞ্জিনিয়ারিং কলেজ</p><p id="credit">Developed by <a href="https://www.facebook.com/share/1agYsETN7G/" target="_blank" rel="noopener noreferrer" style="pointer-events:auto;color:inherit;text-decoration:underline">Samin Yasar Sunny</a></p><p id="hint">Drag to turn · pinch to zoom · two fingers to move</p></div>
 <div id="stick" hidden><i></i></div>
 <button id="run" hidden>Run</button><button id="jump" hidden>Jump 🦘</button>
 <div id="film" hidden><div id="fade"></div><div class="bar"></div><div class="bar low"><i id="prog"></i></div><div id="card"><h2 id="cTitle"></h2><p id="cSub"></p></div><button id="skip">Skip ⏭</button></div>
@@ -128,7 +128,7 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
 <div id="more" hidden></div>
 <input id="time" type="range" min="6" max="21" step="0.1" value="7" hidden>
 </div>
-<div id="loading" role="status" aria-live="polite"><img alt="MEC logo" src="campus/logo.jpg"><h2>Mymensingh Engineering College</h2><p class="sub">ময়মনসিংহ ইঞ্জিনিয়ারিং কলেজ · 3D Campus</p><div class="ldtrack"><div id="ldbar"></div></div><div class="ldmeta"><span id="ldmsg">Starting up…</span><span id="ldpct">0%</span></div><p class="ldcred">Developed by Samin Yasar Sunny · Credit: Kamrul Hasan Maruf</p></div>
+<div id="loading" role="status" aria-live="polite"><img alt="MEC logo" src="campus/logo.jpg"><h2>Mymensingh Engineering College</h2><p class="sub">ময়মনসিংহ ইঞ্জিনিয়ারিং কলেজ · 3D Campus</p><div class="ldtrack"><div id="ldbar"></div></div><div class="ldmeta"><span id="ldmsg">Starting up…</span><span id="ldpct">0%</span></div><p class="ldcred">Developed by Samin Yasar Sunny</p></div>
 <div id="mpill" hidden>Loading models 0%</div>
 <div id="toast" hidden role="status" aria-live="polite"></div>
 <div id="lost" hidden role="alertdialog" aria-modal="true"><h2>WebGL context lost. Tap to reload</h2><p>Your device paused 3D graphics to free memory. Tap anywhere or press Reload to resume.</p><button id="lostb" type="button">Reload</button></div>
