@@ -1085,7 +1085,7 @@ const puff=(()=>{const c=document.createElement('canvas');c.width=c.height=256;c
 for(const[x,y,r]of[[128,120,78],[80,142,56],[178,140,60],[105,92,52],[158,95,48],[55,155,36],[205,158,38]]){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'#fff');q.addColorStop(.6,'#fffd');q.addColorStop(1,'#fff0');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2);}
 const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;})();
 const cm=new T.MeshBasicMaterial({map:puff,transparent:true,depthWrite:false,fog:false,opacity:.88,side:T.DoubleSide}),clouds=new T.Group();out.add(clouds);
-for(let i=0;i<90;i++){const m=new T.Mesh(new T.PlaneGeometry(1,1),cm);m.rotation.x=-Math.PI/2;m.scale.set(120+rnd()*160,70+rnd()*90,1);m.position.set(rnd()*1400-700,140+rnd()*80,rnd()*1400-700);clouds.add(m);}
+for(let i=0;i<55;i++){const m=new T.Mesh(new T.PlaneGeometry(1,1),cm);m.rotation.x=-Math.PI/2;m.scale.set(120+rnd()*160,70+rnd()*90,1);m.position.set(rnd()*1400-700,140+rnd()*80,rnd()*1400-700);clouds.add(m);}
 const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute([0,0,.25,-1,.3,-.15,0,0,-.2,0,0,.25,1,.3,-.15,0,0,-.2],3));
 const birds=new T.InstancedMesh(bg,new T.MeshBasicMaterial({color:'#222',side:T.DoubleSide}),14);birds.frustumCulled=false;out.add(birds);
 
@@ -1312,7 +1312,7 @@ const load=k=>new Promise(res=>{L.load('models/'+k+'.glb',g=>{modelProgress(k,-1
 const mix=[],make=(g,h,clip)=>{const s=SU.clone(g.scene),b=new T.Box3().setFromObject(g.scene),k=h/(b.max.y-b.min.y),w=new T.Group();s.scale.multiplyScalar(k);s.position.y=-b.min.y*k;s.traverse(o=>o.frustumCulled=false);w.add(s);
 let m=null;const c=clip&&g.animations.find(a=>a.name==clip);if(c){m=new T.AnimationMixer(s);m.clipAction(c).play();m.update(Math.random()*2);mix.push([m,w]);}w.userData.m=m;out.add(w);return w;};
 const near=(n,r0=6)=>{const[,px,pz]=PLACES.find(p=>p[0]==n);for(let r=r0;r<50;r++)for(let a=0;a<6.28;a+=.3){const x=px+Math.sin(a)*r,z=pz+Math.cos(a)*r;if(spot(x,z,1))return[x,z];}return[-25,-7];};
-const[cat,aide,walker,tram,drone_,kelp,grass,sunny,woman]=await Promise.all(['cat','aide','walker','tram','drone','kelp','grass','sunny','woman'].map(load));
+const[cat,aide,walker,tram,drone_,kelp,grass,boy,woman]=await Promise.all(['cat','aide','walker','tram','drone','kelp','grass','boy','woman'].map(load));
 /* size a model by its true (skinned) bounds: h metres tall, standing on y=0, centred in x and z */
 const fitH=(root,h)=>{root.updateMatrixWorld(true);const b=new T.Box3(),t=new T.Box3();root.traverse(o=>{if(!o.isMesh)return;if(o.isSkinnedMesh){o.skeleton.update();o.computeBoundingBox();t.copy(o.boundingBox);}else{o.geometry.computeBoundingBox();t.copy(o.geometry.boundingBox);}b.union(t.applyMatrix4(o.matrixWorld));});
 const k=h/(b.max.y-b.min.y);root.scale.multiplyScalar(k);root.position.set(-(b.min.x+b.max.x)/2*k,-b.min.y*k,-(b.min.z+b.max.z)/2*k);return b.getSize(new V3_()).multiplyScalar(k);};
@@ -1350,9 +1350,9 @@ transformed=(uMi*vec4(p,1.)).xyz;}`);};m.customProgramCacheKey=()=>'hasinaWalk';
 o.material=patch(o.material.clone());o.customDepthMaterial=patch(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}));o.frustumCulled=false;});
 heroes[key]={g,u,step:(sp,dt)=>{const moving=sp>.15;amp+=((moving?Math.min(1,.55+sp*.12):0)-amp)*Math.min(1,dt*8);ph+=dt*(moving?3+sp*1.5:1.8);u.uTuck.value=jumpY>0&&jumpVel>0?1:0;u.uTalk.value=performance.now()<talkUntil&&!moving?1:0;u.uPh.value=ph;u.uAmp.value=amp;
 g.position.y=Math.abs(Math.sin(ph))*.03*amp;g.rotation.x=amp*Math.min(.14,sp*.022);g.rotation.z=Math.sin(ph)*.025*amp;g.scale.y=1+(moving?0:Math.sin(ph)*.005)-Math.sin(land*Math.PI)*.12;}};$('#cg').add(new Option(label,key),pos);};
-if(sunny)staticHero('Messi',sunny,1.75,'Sunny (male)',0);
+if(boy){const g=put(boy,1.75);heroes.Messi={g,step:rigHuman(g,g.children[0])};heroes.Messi.step(0,.016);$('#cg').add(new Option('Arian (male)','Messi'),0);}
 if(woman){const g=put(woman,1.65);heroes.Hasina={g,step:rigHuman(g,g.children[0])};heroes.Hasina.step(0,.016);$('#cg').add(new Option('Female','Hasina'),1);}
-if(sunny||woman){$('#cg').value=sunny?'Messi':'Hasina';dress();}
+if(boy||woman){$('#cg').value=boy?'Messi':'Hasina';dress();}
 if(aide){const[x,z]=near('Admin'),w=make(aide,1.7,'CheckFile');w.position.set(x,0,z);trunks.push([x,z]);extra.push({m:w,sit:1});}
 if(cat)for(const n of['Library','Admin','Shaheed Minar']){const[x,z]=near(n,8),w=make(cat,.55);w.position.set(x,0,z);cats.push({w,x,z,a:Math.random()*6,t:0});}
 if(tram){const g=new T.Group(),w=make(tram,3.1,'WheelRoll');g.add(w);out.add(g);cars.push({g,type:'tram',path:routes[0],L:routes[0].getLength(),s:routes[0].getLength()*.93,v:7});}
@@ -1389,7 +1389,7 @@ part(g,S,'#c1121f',.34,.34,.34,-.5,.2,5.8);
 out.add(g);window.__pitch=g.position;}
 
 /* macaws and crows in the sky */
-const[macaw,crow,calico,ginger,van,fiat,acU,student]=await Promise.all(['macaw','crow','calico','ginger','car','fiat','ac','student'].map(load));const[bmw88,bmw09,bmw1m,pulsar,bus,pc]=await Promise.all(['bmw88','bmw09','bmw1m','pulsar','bus','pc'].map(load));pcModel=pc;
+const[macaw,crow,calico,ginger,van,fiat,acU,student]=await Promise.all(['macaw','crow','calico','ginger','car','fiat','ac','student'].map(k=>k=='car'||k=='fiat'?null:load(k)));const[bmw88,bmw09,bmw1m,pulsar,bus,pc]=await Promise.all(['bmw88','bmw09','bmw1m','pulsar','bus','pc'].map(k=>k=='bmw09'||k=='bmw1m'?null:load(k)));pcModel=pc;
 /* the van and the Fiat replace the box cars on the road, and keep driving */
 if(bus){/* the college bus, parked beside the main gate, clear of the road */
 const m=put(bus,3.1);let z=m.userData.size;if(z.x>z.z){m.rotation.y=Math.PI/2;z={x:z.z,z:z.x};}
@@ -1401,10 +1401,10 @@ const c=document.createElement('canvas');c.width=1024;c.height=128;const q=c.get
 const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;
 for(const side of[-1,1]){const L=Math.min(z.z*.85,7),b=new T.Mesh(new T.PlaneGeometry(L,L/8),new T.MeshBasicMaterial({map:tx}));b.position.set(side*(z.x/2+.06),1.35,0);b.rotation.y=side*Math.PI/2;g.add(b);}
 out.add(g);solid(bx,bz,z.x,z.z,g.rotation.y);window.__bus={x:bx,z:bz,nx:gate.nx,nz:gate.nz,v,w:z.x,len:z.z};}
-Promise.all(['bmw73','ural','uaz','pickup','cng'].map(load)).then(([bmw73,ural,uaz,pickup,cng])=>{
+Promise.all(['pickup','cng'].map(load)).then(([pickup,cng])=>{
 /* [model, height in metres]; CNG appears often, as on a real Bangladeshi road */
-const fleet=[[cng,1.8],[bmw88,1.45],[cng,1.8],[ural,3],[bmw73,1.45],[pulsar,1.15],[cng,1.8],[uaz,1.9],[bmw09,1.45],[pickup,2.9],[bmw1m,1.45]].filter(f=>f[0]);
-if(!fleet.length)return;let n=0;routes.slice(0,2).forEach((path,r)=>{const L=path.getLength(),count=Math.min(r?11:14,Math.floor(L/18));
+const fleet=[[cng,1.8],[bmw88,1.45],[pickup,2.9],[cng,1.8],[pulsar,1.15]].filter(f=>f[0]);
+if(!fleet.length)return;let n=0;routes.slice(0,2).forEach((path,r)=>{const L=path.getLength(),count=r?2:3;
 for(let i=0;i<count;i++){const[src,h]=fleet[n++%fleet.length],m=put(src,h),z=m.userData.size;if(z.x>z.z)m.rotation.y=Math.PI/2;const g=new T.Group();g.add(m);out.add(g);cars.push({g,path,L,v:r?8:10,s:L*i/count});}});});
 /* laptop students sitting around campus */
 if(student)for(const[n,r]of[['Library',11],['CSE Building',10],['Fountain',7]]){const[x,z]=near(n,r),w=put(student,1);w.position.set(x,.02,z);w.rotation.y=Math.atan2(-25-x,-7-z);out.add(w);trunks.push([x,z]);extra.push({m:w,sit:1});}
@@ -1443,7 +1443,7 @@ const sp=last.distanceTo(cam.position)/Math.max(dt,.001);last.copy(cam.position)
 for(const g of lawns){const d=Math.hypot(cam.position.x-g.x,cam.position.z-g.z,cam.position.y),showG=q>0&&d<grassFar,nr=showG&&d<[0,30,48][q];g.pair[0].visible=nr;g.pair[1].visible=showG&&!nr;if(showG)for(const m of g.pair)m.count=Math.ceil(g.n*[.3,.7,1][q]);}
 for(const c of cats){const d=cam.position.distanceTo(c.w.position);c.w.visible=d<catFar;if((c.t-=dt)<0){c.t=2+Math.random()*4;c.a=Math.random()*6.28;c.go=Math.random()<.65;}
 if(!c.go||!c.w.visible)continue;const x=c.w.position.x+Math.sin(c.a)*dt*.7,z=c.w.position.z+Math.cos(c.a)*dt*.7;if(canStand(x,z)&&Math.hypot(x-c.x,z-c.z)<9){c.w.position.set(x,Math.abs(Math.sin(t*9))*.03,z);c.w.rotation.y=c.a;}else c.t=0;}};
-window.__m={lawns,cam,ctl,cats,extra,fly,cars,decor,ok:[cat,aide,walker,tram,drone_,kelp,grass,macaw,crow,calico,ginger,sunny,woman,van,fiat,acU,student].map(Boolean),heroes};});}
+window.__m={lawns,cam,ctl,cats,extra,fly,cars,decor,ok:[cat,aide,walker,tram,drone_,kelp,grass,macaw,crow,calico,ginger,boy,woman,van,fiat,acU,student].map(Boolean),heroes};});}
 /* multi-storey interiors modelled on the MEC photos; built on entry, disposed on exit */
 {const H=3.6,hud=document.createElement('div'),card=document.createElement('div');
 const sty='position:fixed;left:50%;transform:translateX(-50%);z-index:5;background:#fffe;color:#111;border-radius:10px;padding:6px 12px;font:13px system-ui;text-align:center;max-width:80vw;pointer-events:none;';
@@ -1571,7 +1571,7 @@ placeBtns.forEach((b,i)=>places.add(new Option(b.textContent,i)));
 places.onchange=()=>{if(places.value!==''){placeBtns[places.value].click();places.value='';shut();}};
 const dir=q('#bd');if(dir){head('Buildings');menu.append(dir);dir.addEventListener('change',shut);}
 head('Weather');menu.append(q('#xwb'));
-head('Character');const who=el('div',{id:'who'},menu);for(const[v,t]of[['Messi','Sunny'],['Hasina','Female'],['3D Walker','Walker']]){const b=el('button',{textContent:t},who);b.onclick=()=>{q('#cg').value=v;if(q('#cg').value!=v)return;dress();for(const c of who.children)c.classList.toggle('on',c==b);};}
+head('Character');const who=el('div',{id:'who'},menu);for(const[v,t]of[['Messi','Arian'],['Hasina','Female'],['3D Walker','Walker']]){const b=el('button',{textContent:t},who);b.onclick=()=>{q('#cg').value=v;if(q('#cg').value!=v)return;dress();for(const c of who.children)c.classList.toggle('on',c==b);};}
 menu.addEventListener('click',()=>{[...who.children].forEach((c,i)=>c.classList.toggle('on',q('#cg').value==['Messi','Hasina','3D Walker'][i]));});
 mb.addEventListener('click',()=>menu.click());
 {const b=el('button',{textContent:'🗺 Mini-map on/off'},menu);b.onclick=()=>{miniOn=!miniOn;};}
