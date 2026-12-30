@@ -1397,7 +1397,7 @@ out.add(g);solid(bx,bz,z.x,z.z,g.rotation.y);window.__bus={x:bx,z:bz,nx:gate.nx,
 Promise.all(['bmw73','ural','uaz','pickup','cng'].map(load)).then(([bmw73,ural,uaz,pickup,cng])=>{
 /* [model, height in metres]; CNG appears often, as on a real Bangladeshi road */
 const fleet=[[cng,1.8],[bmw88,1.45],[cng,1.8],[ural,3],[bmw73,1.45],[pulsar,1.15],[cng,1.8],[uaz,1.9],[bmw09,1.45],[pickup,2.9],[bmw1m,1.45]].filter(f=>f[0]);
-if(!fleet.length)return;let n=0;routes.slice(0,2).forEach((path,r)=>{const L=path.getLength(),count=Math.min(r?18:22,Math.floor(L/18));
+if(!fleet.length)return;let n=0;routes.slice(0,2).forEach((path,r)=>{const L=path.getLength(),count=Math.min(r?11:14,Math.floor(L/18));
 for(let i=0;i<count;i++){const[src,h]=fleet[n++%fleet.length],m=put(src,h),z=m.userData.size;if(z.x>z.z)m.rotation.y=Math.PI/2;const g=new T.Group();g.add(m);out.add(g);cars.push({g,path,L,v:r?8:10,s:L*i/count});}});});
 /* laptop students sitting around campus */
 if(student)for(const[n,r]of[['Library',11],['CSE Building',10],['Fountain',7]]){const[x,z]=near(n,r),w=put(student,1);w.position.set(x,.02,z);w.rotation.y=Math.atan2(-25-x,-7-z);out.add(w);trunks.push([x,z]);extra.push({m:w,sit:1});}
