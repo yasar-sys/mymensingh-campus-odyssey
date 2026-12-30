@@ -30,7 +30,7 @@ export function fail(text) {
 window.__failed = () => fail('The campus could not be loaded. Check your connection and reload.');
 
 /* ---------- models loading in the background ---------- */
-const SIZES = {"cat": 5208, "aide": 112916, "walker": 218252, "tram": 58500, "drone": 24616, "kelp": 19880, "grass": 450344, "macaw": 191044, "crow": 180344, "calico": 315168, "ginger": 315876};
+const SIZES = {"cat": 5208, "aide": 112916, "walker": 218252, "tram": 58500, "drone": 741864, "messi": 732152, "hasina": 635664, "car": 181440, "fiat": 711932, "ac": 375824, "student": 522720, "kelp": 19880, "grass": 450344, "macaw": 191044, "crow": 180344, "calico": 315168, "ginger": 315876};
 const TOTAL = Object.values(SIZES).reduce((a, b) => a + b, 0), got = {}, pill = $('mpill');
 export function modelProgress(key, loaded) {
   got[key] = loaded < 0 ? SIZES[key] : Math.min(loaded, SIZES[key]);
