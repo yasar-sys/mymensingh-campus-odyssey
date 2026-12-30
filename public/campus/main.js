@@ -1390,7 +1390,17 @@ let clothNormals=0;const wave=dt=>{fg.attributes.position.array.set(cloth.step(d
 /* macaws and crows in the sky */
 const[macaw,crow,calico,ginger,van,fiat,acU,student]=await Promise.all(['macaw','crow','calico','ginger','car','fiat','ac','student'].map(load));const[bmw88,bmw09,bmw1m,pulsar,bus,pc]=await Promise.all(['bmw88','bmw09','bmw1m','pulsar','bus','pc'].map(load));pcModel=pc;
 /* the van and the Fiat replace the box cars on the road, and keep driving */
-{let n=0;const bm=[bmw88,bmw09,bmw1m].filter(Boolean);cars.forEach(k=>{const src=k.type=='car'?bm[n++%bm.length]:k.type=='bike'?pulsar:k.type=='bus'?bus:null;if(!src)return;
+if(bus){/* the college bus, parked beside the main gate, clear of the road */
+const m=put(bus,3.1);let z=m.userData.size;if(z.x>z.z){m.rotation.y=Math.PI/2;z={x:z.z,z:z.x};}
+const g=new T.Group();g.add(m);
+const gap=(x,y)=>Math.min(...way.slice(1).map((b,i)=>{const a=way[i],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a[0]-dx*t,y-a[1]-dz*t);}));
+const at=v=>[gate.x+gate.ex*23+gate.nx*v,gate.z+gate.ez*23+gate.nz*v];let v=4;for(const q of[4,5,6,3,7,2.5])if(gap(...at(q))>6){v=q;break;}
+const[bx,bz]=at(v);g.position.set(bx,0,bz);g.rotation.y=Math.atan2(gate.ex,gate.ez);
+const c=document.createElement('canvas');c.width=1024;c.height=128;const q=c.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,1024,128);q.fillStyle='#0b4f8a';q.font='700 60px "Hind Siliguri",sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('MYMENSINGH ENGINEERING COLLEGE',512,66,990);
+const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;
+for(const side of[-1,1]){const L=Math.min(z.z*.85,7),b=new T.Mesh(new T.PlaneGeometry(L,L/8),new T.MeshBasicMaterial({map:tx}));b.position.set(side*(z.x/2+.06),1.35,0);b.rotation.y=side*Math.PI/2;g.add(b);}
+out.add(g);solid(bx,bz,z.x,z.z,g.rotation.y);window.__bus={x:bx,z:bz,nx:gate.nx,nz:gate.nz,v,w:z.x,len:z.z};}
+{let n=0;const bm=[bmw88,bmw09,bmw1m].filter(Boolean);cars.forEach(k=>{const src=k.type=='car'?bm[n++%bm.length]:k.type=='bike'?pulsar:null;if(!src)return;
 const m=put(src,k.type=='car'?1.45:k.type=='bike'?1.15:2.9),z=m.userData.size;if(z&&z.x>z.z)m.rotation.y=Math.PI/2;k.g.clear();k.g.add(m);});}
 /* laptop students sitting around campus */
 if(student)for(const[n,r]of[['Library',11],['CSE Building',10],['Fountain',7]]){const[x,z]=near(n,r),w=put(student,1);w.position.set(x,.02,z);w.rotation.y=Math.atan2(-25-x,-7-z);out.add(w);trunks.push([x,z]);extra.push({m:w,sit:1});}
