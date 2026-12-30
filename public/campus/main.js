@@ -1379,7 +1379,18 @@ const flag=new T.Mesh(fg,new T.MeshLambertMaterial({map:flagTex,side:T.DoubleSid
 let clothNormals=0;const wave=dt=>{fg.attributes.position.array.set(cloth.step(dt,uWind.value));fg.attributes.position.needsUpdate=true;if((clothNormals+=dt)>.067){clothNormals=0;fg.computeVertexNormals();}};
 
 /* cricket pitch: on the walkway in front of the Library */
-{const g=new T.Group();g.position.set(-43.6,.27,-20.8);g.rotation.y=.17;part(g,G,'#1f74d8',3,.04,18);for(const z of[-7.5,7.5]){part(g,G,'#ffffff',2.6,.05,.12,0,.01,z);for(const x of[-.12,0,.12])part(g,G,'#d9b25f',.05,.72,.05,x,.38,z*1.12);}out.add(g);window.__pitch=g.position;}
+{const g=new T.Group();g.position.set(-43.6,.27,-20.8);g.rotation.y=.17;
+part(g,G,'#d8b277',3.4,.06,20);/* clay strip */
+for(const e of[-1,1]){const z=e*8;for(const dz of[0,-e*1.4])part(g,G,'#ffffff',3.2,.02,.14,0,.04,z+dz);for(const x of[-1.1,1.1])part(g,G,'#ffffff',.12,.02,2,x,.04,z-e*.5);
+for(const x of[-.24,0,.24])part(g,G,'#ffe14d',.11,1.15,.11,x,.6,z);for(const x of[-.12,.12])part(g,G,'#e0301e',.26,.09,.13,x,1.22,z);}
+/* bat leaning on the near stumps, and a red ball */
+const bat=new T.Group();part(bat,G,'#e8c88a',.28,.85,.1,0,.43,0);part(bat,G,'#1d4ed8',.09,.4,.09,0,1.05,0);bat.position.set(.75,.03,6.7);bat.rotation.z=.25;g.add(bat);
+part(g,S,'#c1121f',.34,.34,.34,-.5,.2,5.8);
+const c=document.createElement('canvas');c.width=512;c.height=192;const q=c.getContext('2d');q.fillStyle='#0f6b45';q.fillRect(0,0,512,192);q.fillStyle='#fff';q.textAlign='center';q.font='700 68px "Hind Siliguri",sans-serif';q.fillText('ক্রিকেট পিচ',256,88);q.font='600 44px "Hind Siliguri",sans-serif';q.fillText('MEC CRICKET PITCH',256,156);
+const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;
+for(const r of[0,Math.PI]){const b=new T.Mesh(new T.PlaneGeometry(3.2,1.2),new T.MeshBasicMaterial({map:tx}));b.position.set(-3,1.6,r?-.03:.03);b.rotation.y=r;g.add(b);}
+for(const x of[-4.3,-1.7])part(g,G,'#555b60',.1,1.1,.1,x,.55,0);
+out.add(g);window.__pitch=g.position;}
 
 /* macaws and crows in the sky */
 const[macaw,crow,calico,ginger,van,fiat,acU,student]=await Promise.all(['macaw','crow','calico','ginger','car','fiat','ac','student'].map(load));const[bmw88,bmw09,bmw1m,pulsar,bus,pc]=await Promise.all(['bmw88','bmw09','bmw1m','pulsar','bus','pc'].map(load));pcModel=pc;
