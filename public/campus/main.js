@@ -70,6 +70,7 @@ function facade(style,bays,floors){
 
 /* buildings */
 const architecturalBuildings=[];
+let talkUntil=0,pcModel=null;
 const solids=[],trunks=[],gate={open:0,want:0,leaves:[]};let upgrade=()=>{},draw=()=>R.render(scene,cam);
 const trunk=(x,z)=>{const q=new T.Vector3(x,0,z);if(frame)q.applyMatrix4(frame);trunks.push([q.x,q.z]);};
 const solid=(x,z,w,d,a=0)=>solids.push([x,z,w/2,d/2,Math.cos(a),Math.sin(a)]);
@@ -1317,7 +1318,6 @@ const fitH=(root,h)=>{root.updateMatrixWorld(true);const b=new T.Box3(),t=new T.
 const k=h/(b.max.y-b.min.y);root.scale.multiplyScalar(k);root.position.set(-(b.min.x+b.max.x)/2*k,-b.min.y*k,-(b.min.z+b.max.z)/2*k);return b.getSize(new V3_()).multiplyScalar(k);};
 const put=(g,h)=>{const s=SU.clone(g.scene),w=new T.Group();s.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false;});w.userData.size=fitH(s,h);w.add(s);return w;};
 /* walk cycle for a rigged model that ships without animation clips: swing hips, knees, shoulders and elbows about the body's side axis */
-let talkUntil=0,pcModel=null;
 const rigHuman=(w,root)=>{root.updateMatrixWorld(true);const X=new V3_(1,0,0),Z=new V3_(0,0,1),q=new T.Quaternion(),pw=new T.Quaternion();
 const MX={thigh_l:'LeftUpLeg',thigh_r:'RightUpLeg',calf_l:'LeftLeg',calf_r:'RightLeg',upperarm_l:'LeftArm',upperarm_r:'RightArm',lowerarm_l:'LeftForeArm',lowerarm_r:'RightForeArm'};
 const J0=n=>{let b=null;root.traverse(o=>{if(!b&&o.isBone&&o.name.startsWith(n))b=o;});return b;};
@@ -1505,7 +1505,7 @@ else if(d.lab=='Civil Lab'){a('#f4f1e8',x,.93,z,1.2,.03,.8,.3);a('#e8b21e',x+.7,
 else{a('#2d3b45',x-.45,.98,z,.55,.35,.4);a('#35d07f',x-.45,1.02,z+.21,.3,.15,.01);for(let i=0;i<4;i++)a(['#c33','#e9b200','#26a','#2a6'][i],x+.1+i*.18,.85,z,.1,.1,.2);}}}}
 for(const[c,l]of bag){const m=new T.InstancedMesh(G,c=='win'?winM:c=='lamp'?lampM:pmat(c),l.length);l.forEach((x,i)=>m.setMatrixAt(i,x));m.computeBoundingSphere();g.add(m);}}
 U.hf=(x,z)=>{let best=null,e=.5;for(let k=0;k<(hall?F+1:F);k++){let c=k*H;if(x>10){if(k==(hall?F:F-1))break;c+=x>=13?H/2:z>=4?(x-10)/3*H/2:H-(x-10)/3*H/2;}const q=Math.abs(c-U.y);if(q<e){e=q;best=c;}}return best;};
-if(pcModel&&(hall||/CSE/.test(d.key||d.name||'')))for(const g of floors)for(const x of[-12,-6,0,6]){const pcm=put(pcModel,.6),y=g.userData.y0||0;pcm.position.set(x,.76+floors.indexOf(g)*H,-6.2);
+if(pcModel&&(hall||/CSE/.test(d.key||d.name||'')))for(const g of floors)for(const x of[-12,-6,0,6]){const pcm=new T.Group(),mm=pcModel.scene.clone(true),bb=new T.Box3().setFromObject(mm),k=.6/(bb.max.y-bb.min.y),ct=bb.getCenter(new V3_());mm.scale.multiplyScalar(k);mm.position.sub(ct.multiplyScalar(k));mm.position.y+=.3;pcm.add(mm);pcm.position.set(x,.76+floors.indexOf(g)*H,-6.2);
 const top=new T.Mesh(new T.BoxGeometry(1.5,.07,.8),pmat('#7a5234'));top.position.set(x,pcm.position.y-.04,-6.2);const leg=new T.Mesh(new T.BoxGeometry(1.3,.72,.6),pmat('#5d3f29'));leg.position.set(x,pcm.position.y-.43,-6.2);g.add(leg,top,pcm);}
 Object.assign(U,{floors,obs,fans,d,hm,dl,hall});U.ob=obs[0];return s;};
 
