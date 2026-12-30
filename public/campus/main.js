@@ -1026,7 +1026,7 @@ s.fragmentShader=`uniform float uT,uHD;uniform sampler2D tHD;uniform float uWet,
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float r=0.;for(int k=0;k<8;k++){vec3 o=vec3(k&1,(k>>1)&1,(k>>2)&1),w=mix(1.-f,f,o);r+=h3(i+o)*w.x*w.y*w.z;}return r;}\n`+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=.8+.24*vn(vW*.45)+.16*vn(vW*5.);\nif(uHD>0.){vec3 nn=abs(normalize(cross(dFdx(vW),dFdy(vW))));vec2 uv=nn.y>.7?vW.xz/3.:vec2(nn.x>nn.z?vW.z:vW.x,vW.y)/2.2;float t=texture2D(tHD,uv).r,t2=texture2D(tHD,uv*.27).r;diffuseColor.rgb*=clamp(1.+(t-.5)*1.8+(t2-.5)*.9,.45,1.55);}'+`\nif(vW.y<.5){float wet=clamp(uWet,0.,1.35);float puddle=smoothstep(.3,.72,vn(vW*.55+vec3(0.,0.,uT*.08*step(.05,wet))));float ripple=sin(length(fract(vW.xz*.35)-.5)*28.-uT*7.)*.04*step(.05,wet)*puddle;diffuseColor.rgb*=1.-.38*min(wet,1.);diffuseColor.rgb=mix(diffuseColor.rgb,uSky*(1.12+ripple),clamp(wet*puddle*.58,0.,.72));float frost=smoothstep(.25,.78,vn(vW*.4))*uSnow;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.88,.93,.98),frost*.42);}\n${kind==1?'{float row=floor(vW.y/.22),u=(vW.x+vW.z)/.55+mod(row,2.)*.5;float m=max(step(fract(vW.y/.22),.12),step(fract(u),.06));float fade=1.-smoothstep(.04,.16,fwidth(vW.y));diffuseColor.rgb=mix(diffuseColor.rgb*(1.+(h3(vec3(floor(u),row,1.))-.5)*.35*fade),vec3(.62,.58,.52),m*fade*.8);}':''}${kind==2?'{float fade=1.-smoothstep(.03,.2,fwidth(vW.x));diffuseColor.rgb*=1.+(h3(floor(vW*14.))-.5)*.5*fade;}':''}`);};
 m.customProgramCacheKey=()=>'s'+!!wind+kind;m.needsUpdate=true;return m;}
 Object.entries(mats).forEach(([c,m])=>surface(m,false,['#b4482f','#6e4438','#8d5a48'].includes(c)?1:['#77746e','#c4bcae'].includes(c)?2:0));facadeMats.forEach(m=>surface(m));
-out.children.forEach(o=>{if(o.isInstancedMesh&&(o.geometry==geo.ball||o.geometry==geo.leaf))o.material=surface(o.material.clone(),true);});
+out.children.forEach(o=>{if(o.isInstancedMesh&&(o.geometry==geo.ball||o.geometry==geo.leaf)&&['2f6b2c','3d7f33','4a8c35','245c2e','2f7a36','3b7a2e','3f7d34'].includes(o.material.color.getHexString()))o.material=surface(o.material.clone(),true);});
 
 /* people: jointed, feet stay on the ground */
 const G=new T.BoxGeometry(1,1,1),S=new T.SphereGeometry(.5,12,10),C=new T.CapsuleGeometry(.5,1,3,8),pm={};
@@ -1386,10 +1386,6 @@ for(const x of[-.24,0,.24])part(g,G,'#ffe14d',.11,1.15,.11,x,.6,z);for(const x o
 /* bat leaning on the near stumps, and a red ball */
 const bat=new T.Group();part(bat,G,'#e8c88a',.28,.85,.1,0,.43,0);part(bat,G,'#1d4ed8',.09,.4,.09,0,1.05,0);bat.position.set(.75,.03,6.7);bat.rotation.z=.25;g.add(bat);
 part(g,S,'#c1121f',.34,.34,.34,-.5,.2,5.8);
-const c=document.createElement('canvas');c.width=512;c.height=192;const q=c.getContext('2d');q.fillStyle='#0f6b45';q.fillRect(0,0,512,192);q.fillStyle='#fff';q.textAlign='center';q.font='700 68px "Hind Siliguri",sans-serif';q.fillText('ক্রিকেট পিচ',256,88);q.font='600 44px "Hind Siliguri",sans-serif';q.fillText('MEC CRICKET PITCH',256,156);
-const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;
-for(const r of[0,Math.PI]){const b=new T.Mesh(new T.PlaneGeometry(3.2,1.2),new T.MeshBasicMaterial({map:tx}));b.position.set(-3,1.6,r?-.03:.03);b.rotation.y=r;g.add(b);}
-for(const x of[-4.3,-1.7])part(g,G,'#555b60',.1,1.1,.1,x,.55,0);
 out.add(g);window.__pitch=g.position;}
 
 /* macaws and crows in the sky */
