@@ -1,8 +1,5 @@
 # Current work
-- [x] Default Architectural Diorama camera and reversible view control.
-- [x] Simulated flag cloth and grounded character inverse kinematics.
-- [x] Anisotropic metal and hard-surface architectural details.
-- [x] Live HUD with mobile-safe controls.
-- [x] Tests and desktop/mobile browser verification.
-
-Real iPhone/Android smoothness and touch feel require checks on physical devices; the existing full campus still exceeds the phone rendering budget.
+- [x] Replace the template favicon with the existing MEC logo.
+- [x] Add photo-inspired admin lobby details and readable clock/notices.
+- [x] Replace opaque department and hall rear windows with real openings.
+- [ ] Verify entry and outdoor views in the running campus.

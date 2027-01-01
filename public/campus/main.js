@@ -1321,7 +1321,7 @@ const th=Math.atan2(-d.X,-d.Z);turn.setFromAxisAngle(Y,th);at.set(d.X+Math.sin(t
 c2.copy(cam);c2.far=1500;c2.updateProjectionMatrix();
 c2.position.set(cam.position.x,0,cam.position.z).applyQuaternion(turn).add(at);c2.position.y+=cam.position.y;c2.quaternion.premultiply(turn);
 sky.position.copy(c2.position);stars.position.copy(c2.position);for(const m of[sunM,moonM])m.position.copy(m.userData.d).multiplyScalar(1100).add(c2.position);
-R.render(out,c2);R.autoClear=false;R.clearDepth();R.render(scene,cam);R.autoClear=true;};}
+const visible=me.visible,clear=R.autoClear;me.visible=false;R.autoClear=true;R.render(out,c2);me.visible=visible;R.autoClear=false;R.clearDepth();R.render(scene,cam);R.autoClear=clear;};}
 /* uploaded 3D models, served from public/models/<key>.glb (streamed after campus is revealed) */
 {
 campusBuilt.then(()=>Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/utils/SkeletonUtils.js'),import('three/addons/libs/meshopt_decoder.module.js')])).then(async([{GLTFLoader},SU,{MeshoptDecoder}])=>{
@@ -1496,7 +1496,7 @@ window.__m={folk,lawns,cam,ctl,cats,extra,fly,cars,decor,ok:[cat,aide,walker,tra
 const sty='position:fixed;left:50%;transform:translateX(-50%);z-index:5;background:#fffe;color:#111;border-radius:10px;padding:6px 12px;font:13px system-ui;text-align:center;max-width:80vw;pointer-events:none;';
 hud.style.cssText=sty+'top:calc(10px + env(safe-area-inset-top,0px));font-weight:600';card.style.cssText=sty+'bottom:calc(182px + env(safe-area-inset-bottom,0px))';hud.hidden=card.hidden=true;document.body.append(hud,card);
 let built=null;const winM=new T.MeshBasicMaterial({color:'#bfe0f7'}),lampM=new T.MeshBasicMaterial({color:'#fff4c8'});
-const build=d=>{const F=d.floors,hall=d.hall,s=new T.Scene(),floors=[],obs=[],fans=[];
+const build=d=>{const F=d.floors,hall=d.hall,admin=d.key=='Admin',s=new T.Scene(),floors=[],obs=[],fans=[];
 const U=s.userData={b:[15,7],y:0,ob:[]};s.background=null;const hm=new T.HemisphereLight('#fff','#8a7a66',1.8),dl=new T.DirectionalLight('#fff',1);dl.position.set(3,6,9);s.add(hm,dl);
 
 for(let k=0;k<F;k++){const g=new T.Group(),bag=new Map(),ob=[],o=new T.Object3D(),Y=k*H;s.add(g);floors.push(g);obs.push(ob);
@@ -1504,7 +1504,7 @@ const a=(c,x,y,z,w,h,e,rx=0,ry=0,rz=0)=>{o.position.set(x,Y+y,z);o.scale.set(w,h
 const wall=(x,z,w,e,c='#eee9dc')=>{a(c,x,H/2,z,w,H,e);a(hall?'#d8d4c8':'#222',x,.1,z,w+.03,.2,e+.03);ob.push([x,z,w/2,e/2]);};
 const solid=(x,z,w,e)=>ob.push([x,z,w/2,e/2]);
 /* slab, roof */
-a(hall?'#b9b6ad':'#e8e6de',-3,-.1,0,24,.2,14);a(hall?'#b9b6ad':'#e8e6de',9.5,-.1,4,1,.2,6);if(!k){a('#b9b6ad',12.5,-.1,0,5,.2,14);}
+a(admin?'#f5f4ef':hall?'#b9b6ad':'#e8e6de',-3,-.1,0,24,.2,14);a(hall?'#b9b6ad':'#e8e6de',9.5,-.1,4,1,.2,6);if(!k){a('#b9b6ad',12.5,-.1,0,5,.2,14);}
 for(let x=-14;x<9;x+=1)a('#a8a59c',x,.004,0,.015,.004,14);for(let z=-6.5;z<7;z+=1)a('#a8a59c',-3,.005,z,24,.004,.015);
 if(k==F-1){{/* terrace with an open stair well and 1.1 m parapets */
 a('#c9c5ba',-3,H-.1,0,24,.2,14);a('#c9c5ba',9.5,H-.1,4,1,.2,6);a('#c9c5ba',12,H-.1,-3,6,.2,8);
@@ -1512,10 +1512,12 @@ for(const z of[-7,7])a('#eee9dc',0,H+.55,z,30,1.1,.25);for(const x of[-15,15])a(
 /* close the stairwell front and back */
 a('#eee9dc',12,.5,6.9,6,1,.25);a('#eee9dc',12,H-.2,6.9,6,.4,.3);a(hall?'#eee9dc':'#6e3b34',15,H/2,6.85,.4,H,.35);a(hall?'#eee9dc':'#6e3b34',-15,H/2,6.95,.45,H,.45);
 for(let x=9.3;x<15;x+=.3)a('#5c4038',x,2.1,6.92,.04,2.2,.04);for(const y of[1.6,2.3,3])a('#5c4038',12,y,6.92,6,.04,.04);
-wall(12,-7,6,.25);a('win',12,1.9,-6.88,3,1.5,.04);
+/* Real opening in the stair landing, not a painted sky panel. */
+a('#eee9dc',12,.55,-7,6,1.1,.25);a('#eee9dc',12,3.15,-7,6,.9,.25);for(const x of[9.75,14.25])a('#eee9dc',x,1.9,-7,1.5,1.6,.25);solid(12,-7,6,.25);for(let x=10.5;x<=13.5;x+=.5)a('#4e5559',x,1.9,-6.9,.045,1.6,.045);
 wall(-15,0,.25,14);for(let y=1.25;y<3.1;y+=.3)a('#5c4038',-3,y,6.92,24,.025,.025);for(let x=-15;x<9;x+=4)a('#6e2a28',x+.65,2.1,6.84,.8,2.2,.05);
-if(d.key=='Admin'&&!k){/* ground floor lobby, from the photos */
-for(let z=1.2;z<7;z+=.18){a('#14151a',-10.5,2.85,z,.05,.7,.03);if(z<2.3||z>5.9)a('#14151a',-10.5,1.25,z,.08,2.5,.04);}a('#14151a',-10.5,2.5,4,.1,.08,6);a('#14151a',-10.5,3.2,4,.1,.08,6);
+if(admin&&!k){/* ground floor lobby, from the photos */
+/* Retracted collapsible gate keeps the central passage clear. */
+for(let z=1.2;z<7;z+=.18){a('#14151a',-10.5,2.85,z,.05,.7,.03);if(z<2.3||z>5.9)a('#14151a',-10.5,1.25,z,.08,2.5,.04);}a('#14151a',-10.5,2.5,4,.1,.08,6);a('#14151a',-10.5,3.2,4,.1,.08,6);for(const z of[1.6,6.5])for(let i=0;i<5;i++){a('#22252a',-10.5,1.35,z+i*.07,.06,2.6,.04,Math.PI/12);a('#22252a',-10.5,1.35,z+i*.07,.06,2.6,.04,-Math.PI/12);}
 a('#111111',-7,3,4,.15,.45,1.4);a('#35ff7a',-7.09,3,4,.02,.18,1);a('#0b0b0d',-4,2.7,4,.12,.8,1.4);
 a('#c81e1e',-6,.55,6.45,.6,1.1,.55);a('#8c1d1d',-11.6,.02,4,1.6,.03,2.6);
 a('#8b5a33',-5,.95,1.6,2.6,.07,.8);for(const x of[-6.2,-3.8])a('#55705f',x,.47,1.6,.07,.95,.7);
@@ -1523,8 +1525,8 @@ a('#7a4a2a',-9,1.9,1.16,1.8,1.2,.08);a('#1f4d36',-9,1.9,1.21,1.6,1,.03);for(cons
 for(const x of[-9.8,-2.5]){a('#8a3b25',x,.2,6.4,.4,.4,.4);a('#2f6b2c',x,.75,6.4,.35,.7,.35);}}wall(9,-2.75,.2,8.5);wall(15,0,.25,14);a('#eee9dc',12,H/2,1,6,H,.2);solid(12,-3,6,8);
 /* stairs: two flights and a half landing */
 {for(let i=0;i<10;i++){const x=10.15+i*.3,rise=(i+1)*.18;a('#a9a59a',x,rise-.14,5.5,.32,.28,3);a('#a9a59a',13-.15-i*.3,H/2+rise-.14,2.5,.32,.28,3);
-a('#444',x,rise+.45,4,.05,.9,.05);a('#444',13-.15-i*.3,H/2+rise+.45,4,.05,.9,.05);}
-a('#a9a59a',14,H/2-.1,4,2,.2,6);a('#5b3a1c',11.5,H/4+.9,4,3.5,.08,.1,0,0,.54);a('#5b3a1c',11.5,H*.75+.9,4,3.5,.08,.1,0,0,-.54);a('lamp',14.8,H/2+2.4,4,.1,.2,1);}
+a(admin?'#bac3c8':'#444',x,rise+.45,4,.05,.9,.05);a(admin?'#bac3c8':'#444',13-.15-i*.3,H/2+rise+.45,4,.05,.9,.05);}
+a('#a9a59a',14,H/2-.1,4,2,.2,6);a(admin?'#c3cbd0':'#5b3a1c',11.5,H/4+.9,4,3.5,.08,.1,0,0,.54);a(admin?'#c3cbd0':'#5b3a1c',11.5,H*.75+.9,4,3.5,.08,.1,0,0,-.54);a('lamp',14.8,H/2+2.4,4,.1,.2,1);}
 solid(11.5,4,3,.1);
 /* open side: hall veranda or grilled academic corridor */
 a('#eee9dc',-3,.5,6.9,24,1,.2);a('#eee9dc',-3,H-.2,6.9,24,.4,.3);for(let x=-15;x<=9;x+=4)a(hall?'#eee9dc':'#6e3b34',x,H/2,6.85,.4,H,.35);
@@ -1539,12 +1541,13 @@ const dc=hall?'#9d9488':'#5f8796';for(const q of[-1,1]){a(dc,c+q*.82,1.15,3.05,.
 for(const x of[c-2.4,c+2.4]){a(hall?'#1c1815':'#6a2f20',x,1.7,3.62,1.9,1.5,.06);for(let i=0;i<4;i++)for(let j=0;j<3;j++)a(hall?((i*5+j*3+k)%4?'#cfcabd':'#222'):'#2b2420',x-.69+i*.46,1.25+j*.45,3.66,.34,.36,.02);}
 if(r)wall(c-4,-1.75,.2,10.5);
 /* back windows show the sky */
-for(const x of[c-2,c+2]){a('win',x,1.9,-6.88,2,1.5,.04);for(let i=-1;i<=1;i+=.4)a('#777',x+i,1.9,-6.84,.04,1.5,.02);a('#777',x,1.9,-6.84,2,.04,.02);}
-wall(c,-7,8,.25);a('#d9d5ca',c,H-.2,-2,8,.35,.4);
+for(const x of[c-2,c+2]){/* No opaque glass: the outdoor render remains visible through the opening. */for(let i=-1;i<=1;i+=.4)a('#777',x+i,1.9,-6.84,.04,1.5,.02);a('#777',x,1.9,-6.84,2,.04,.02);}
+/* Sill, lintel and piers leave two genuinely open rear windows. */
+a('#eee9dc',c,.55,-7,8,1.1,.25);a('#eee9dc',c,3.15,-7,8,.9,.25);for(const x of[c-3.5,c,c+3.5])a('#eee9dc',x,1.9,-7,x==c?2:1,1.6,.25);solid(c,-7,8,.25);a('#d9d5ca',c,H-.2,-2,8,.35,.4);
 if(hall){a('lamp',c,H-.5,0,.16,.22,.16);
 for(const[x,z,col]of[[c-3,-5,'#7a1f2b'],[c+3,-5,'#4a5a2a'],[c-3,-.3,'#3a2436']]){a('#6b4424',x,.35,z,1.5,.2,2.4);a(col,x,.52,z,1.4,.16,2.2);a('#ddd5c5',x,.66,z-.85,.9,.14,.4);solid(x,z,1.5,2.4);}
 for(const x of[c-.8,c+.8]){a('#8a5a30',x,.76,-6.3,1.3,.07,.7);for(const q of[-.55,.55])a('#8a5a30',x+q,.37,-6.3,.08,.74,.6);a('#8a5a30',x,1.3,-6.6,1.2,.05,.25);for(let i=0;i<5;i++)a(['#a33','#247','#2a6','#c93','#ddd'][i],x-.4+i*.17,1.48,-6.6,.12,.3,.2);a('#5b3a1c',x,.48,-5.55,.5,.07,.5);a('#5b3a1c',x,.82,-5.3,.5,.6,.06);solid(x,-6.1,1.3,1.1);}
-for(const x of[c-2.05,c+2.05])for(let i=-.5;i<=.5;i+=.2)a('#c0101c',x+i*1.9,1.95,-6.72,.36,1.8,.05,0,i*3%1);
+for(const x of[c-2.05,c+2.05])for(let i=-.5;i<=.5;i+=.2)a('#7a2631',x+(i<0?-1.15:1.15),1.95,-6.72,.28,1.8,.05,0,i*3%1);
 for(let i=0;i<8;i++)a(i%2?'#7fa8d8':'#93b8e2',c+1.6+i*.3,1.35,-2.4,.3,2,.06,0,i%2?.3:-.3);
 a('#5b2e18',c+3.4,1.3,-.2,.8,2.6,2);solid(c+3.4,-.2,.8,2);for(let i=0;i<4;i++)a(['#222','#d8d2c4','#1f3a30','#4a3020'][i],c+3.4,2.85,-.9+i*.45,.6,.45,.4);
 a('#b08858',c-2.6,.45,4,1,.9,.45);for(let i=0;i<6;i++)a(i%3?'#1b1b1d':'#d8d8d8',c-1.4+i*.27,.05,3.95+(i%2)*.2,.11,.07,.3,0,i*.4-1);solid(c-2.6,4,1,.45);
@@ -1561,6 +1564,13 @@ for(const[c,l]of bag){const m=new T.InstancedMesh(G,c=='win'?winM:c=='lamp'?lamp
 U.hf=(x,z)=>{let best=null,e=.5;for(let k=0;k<F+1;k++){let c=k*H;if(x>10){if(k==F)break;c+=x>=13?H/2:z>=4?(x-10)/3*H/2:H-(x-10)/3*H/2;}const q=Math.abs(c-U.y);if(q<e){e=q;best=c;}}return best;};
 if(pcModel&&(hall||/CSE/.test(d.key||d.name||'')))for(const g of floors)for(const x of[-12,-6,0,6]){const pcm=new T.Group(),mm=pcModel.scene.clone(true),bb=new T.Box3().setFromObject(mm),k=.6/(bb.max.y-bb.min.y),ct=bb.getCenter(new V3_());mm.scale.multiplyScalar(k);mm.position.sub(ct.multiplyScalar(k));mm.position.y+=.3;pcm.add(mm);pcm.position.set(x,.76+floors.indexOf(g)*H,-6.2);
 const top=new T.Mesh(new T.BoxGeometry(1.5,.07,.8),pmat('#7a5234'));top.position.set(x,pcm.position.y-.04,-6.2);const leg=new T.Mesh(new T.BoxGeometry(1.3,.72,.6),pmat('#5d3f29'));leg.position.set(x,pcm.position.y-.43,-6.2);g.add(leg,top,pcm);}
+/* Photo-inspired lobby signs use readable textures rather than coloured slabs. */
+if(admin){U.owned=[];const plaque=(text,w,h,x,y,z,bg,fg)=>{const cv=document.createElement('canvas');cv.width=512;cv.height=128;const ctx=cv.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,512,128);ctx.fillStyle=fg;ctx.font='bold 54px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,64,490);const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}));m.position.set(x,y,z);floors[0].add(m);U.owned.push(m);return{m,ctx,tex};};
+const clock=plaque('18:08:22',1.8,.48,-8,2.95,3.65,'#080c0b','#38ff70');clock.m.name='Admin digital clock';U.clock=clock;
+plaque('NOTICE BOARD',2.8,.75,-3,2.1,3.65,'#593a25','#f4ead7');for(let i=0;i<4;i++)plaque('MEC',.48,.5,-4+i*.65,1.55,3.66,'#f9f7ef','#222');
+plaque('',1.8,1,-5.5,2.5,3.68,'#101216','#101216');
+plaque('ADMIN OFFICE',1.5,.25,-11,2.8,3.67,'#472719','#f1e6d4');
+for(const x of[-13,-9,-5,-1,3,7]){const shutter=new T.Mesh(new T.BoxGeometry(.55,2,.06),pmat('#792934'));shutter.position.set(x,2,6.65);floors[0].add(shutter);U.owned.push(shutter);}}
 Object.assign(U,{floors,obs,fans,d,hm,dl,hall});U.ob=obs[0];return s;};
 
 /* doors, info, directory */
@@ -1575,11 +1585,12 @@ for(const d of doors)if(d&&d.info)$('#bd').add(new Option(d.name,d.key));
 $('#bd').onchange=e=>{const d=doors.find(d=>d&&d.key==e.target.value);e.target.value='';if(!d)return;back=null;go_(out,d.X+1.6,d.Z,Math.PI/2);ui.open=false;};
 const prev=upgrade;upgrade=dt=>{prev(dt);const U=scene.userData;
 if(mode=='walk'&&U.floors){const k=Math.max(0,Math.min(U.d.floors-1,Math.floor(U.y/H+.3)));U.ob=U.y>(U.d.floors-.5)*H?[]:U.obs[k];U.floors.forEach((g,i)=>g.visible=Math.abs(i-k)<2);for(const f of U.fans)f.rotation.y+=dt*7;
+if(U.clock){const text=new Date().toLocaleTimeString('en-GB',{hour12:false});if(text!==U.clock.text){U.clock.text=text;U.clock.ctx.fillStyle='#080c0b';U.clock.ctx.fillRect(0,0,512,128);U.clock.ctx.fillStyle='#38ff70';U.clock.ctx.fillText(text,256,64,490);U.clock.tex.needsUpdate=true;}}
 U.hm.intensity=1.9-night*.9;U.hm.color.set('#fff').lerp(sun.color,.5*(1-night));U.dl.color.copy(sun.color);U.dl.intensity=1.2*(1-night);winM.color.copy(sky.material.uniforms.b.value);lampM.color.set('#b9b6aa').lerp(new T.Color('#fff2c0'),night);
 const r=Math.max(0,Math.min(2,Math.floor((pl.x+15)/8)));const type=pl.x>9?'Stairs':pl.z>3.5?'Corridor':U.hall?'Student Room':['Classroom',U.d.lab,r==2&&k%2?'Faculty Room':'Classroom'][(r+k)%3];
 hud.textContent=`${U.d.name} · Floor ${k+1} / ${U.d.floors} · ${type}`;hud.hidden=false;}else hud.hidden=true;
 const near=mode=='walk'&&scene==out&&doors.find(d=>d&&d.info&&Math.hypot(pl.x-d.X,pl.z-d.Z)<5);card.hidden=!near;if(near&&card.dataset.n!=near.name){card.dataset.n=near.name;card.innerHTML=near.info;}
-if(built&&scene==out){built.traverse(o=>{if(o.isInstancedMesh)o.dispose();});built=null;}};
+if(built&&scene==out){for(const m of built.userData.owned||[]){m.geometry.dispose();if(m.material.map)m.material.map.dispose();if(m.material.isMeshBasicMaterial)m.material.dispose();}built.traverse(o=>{if(o.isInstancedMesh)o.dispose();});built=null;}};
 window.__s={doors,go_,pl,can:(x,z)=>canStand(x,z),out,scene:()=>scene};}
 /* optional UHD surface detail: generated on demand, nothing extra is downloaded */
 {const phone=coarse,size=phone?1024:2048,btn=document.createElement('button');let on=false,made=[],busy=false;
