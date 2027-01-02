@@ -70,7 +70,7 @@ function facade(style,bays,floors){
 
 /* buildings */
 const architecturalBuildings=[];
-let talkUntil=0,pcModel=null;
+let riding=false,talkUntil=0,pcModel=null;
 const autoGates=[];
 let minarAt=null;
 const solids=[],trunks=[],gate={open:0,want:0,leaves:[]};let upgrade=()=>{},draw=()=>R.render(scene,cam);
@@ -1109,7 +1109,7 @@ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;})();
 const cm=new T.MeshBasicMaterial({map:puff,transparent:true,depthWrite:false,fog:false,opacity:.88,side:T.DoubleSide}),clouds=new T.Group();out.add(clouds);
 for(let i=0;i<55;i++){const m=new T.Mesh(new T.PlaneGeometry(1,1),cm);m.rotation.x=-Math.PI/2;m.scale.set(120+rnd()*160,70+rnd()*90,1);m.position.set(rnd()*1400-700,140+rnd()*80,rnd()*1400-700);clouds.add(m);}
 const bg=new T.BufferGeometry();bg.setAttribute('position',new T.Float32BufferAttribute([0,0,.25,-1,.3,-.15,0,0,-.2,0,0,.25,1,.3,-.15,0,0,-.2],3));
-const birds=new T.InstancedMesh(bg,new T.MeshBasicMaterial({color:'#222',side:T.DoubleSide}),14);birds.frustumCulled=false;out.add(birds);
+const birds=new T.InstancedMesh(bg,new T.MeshBasicMaterial({color:'#222',side:T.DoubleSide}),14);birds.count=3;birds.frustumCulled=false;out.add(birds);
 
 /* NPC students: only on walkway stretches that are clear end to end */
 const npcs=[];for(const[a,b,c,d]of lines){const L=Math.hypot(c-a,d-b);if(npcs.length<6&&L>22&&[...Array(41).keys()].every(i=>canStand(a+(c-a)*i/40,b+(d-b)*i/40))&&!npcs.some(n=>Math.hypot(n.a-a,n.b-b)<25)){const i=npcs.length,m=person(['#c0392b','#2d6cdf','#e0a800','#7d3c98','#eee','#148f77'][i],['#333','#4a5568','#5b4636'][i%3],i%2?'#222':null);m.clear();out.add(m);npcs.push({m,a,b,c,d,L,s:rnd()*L,dir:1});}}
@@ -1336,7 +1336,7 @@ const load=k=>new Promise(res=>{L.load('models/'+k+'.glb',g=>{modelProgress(k,-1
 const mix=[],make=(g,h,clip)=>{const s=SU.clone(g.scene),b=new T.Box3().setFromObject(g.scene),k=h/(b.max.y-b.min.y),w=new T.Group();s.scale.multiplyScalar(k);s.position.y=-b.min.y*k;s.traverse(o=>o.frustumCulled=false);w.add(s);
 let m=null;const c=clip&&g.animations.find(a=>a.name==clip);if(c){m=new T.AnimationMixer(s);m.clipAction(c).play();m.update(Math.random()*2);mix.push([m,w]);}w.userData.m=m;out.add(w);return w;};
 const near=(n,r0=6)=>{const[,px,pz]=PLACES.find(p=>p[0]==n);for(let r=r0;r<50;r++)for(let a=0;a<6.28;a+=.3){const x=px+Math.sin(a)*r,z=pz+Math.cos(a)*r;if(spot(x,z,1))return[x,z];}return[-25,-7];};
-const[cat,aide,walker,tram,drone_,kelp,grass,coolman,people,students]=await Promise.all(['cat','aide','walker','tram','drone','kelp','grass','coolman','people','students'].map(k=>k=='aide'||k=='walker'?null:load(k)));
+const[cat,aide,walker,tram,drone_,kelp,grass,coolman,people,students]=await Promise.all(['cat','aide','walker','tram','drone','kelp','grass','coolman','people','students'].map(k=>k=='aide'||k=='walker'||k=='students'?null:load(k)));
 /* size a model by its true (skinned) bounds: h metres tall, standing on y=0, centred in x and z */
 const fitH=(root,h)=>{root.updateMatrixWorld(true);const b=new T.Box3(),t=new T.Box3();root.traverse(o=>{if(!o.isMesh)return;if(o.isSkinnedMesh){o.skeleton.update();o.computeBoundingBox();t.copy(o.boundingBox);}else{o.geometry.computeBoundingBox();t.copy(o.geometry.boundingBox);}b.union(t.applyMatrix4(o.matrixWorld));});
 const k=h/(b.max.y-b.min.y);root.scale.multiplyScalar(k);root.position.set(-(b.min.x+b.max.x)/2*k,-b.min.y*k,-(b.min.z+b.max.z)/2*k);return b.getSize(new V3_()).multiplyScalar(k);};
@@ -1352,7 +1352,7 @@ return(sp,dt)=>{const run=cl((sp-3)/2,0,1),want=sp<.15?0:.42+.3*run;amp+=(want-a
 set(tL,-sn*amp);set(tR,sn*amp);set(cL,Math.max(0,cs)*k);set(cR,Math.max(0,-cs)*k);
 set(aL,sn*amp*.8,-A);set(aR,-sn*amp*.8,A);
 if(jumpY>0||land>0){const tuck=jumpY>0?(jumpVel>0?1:.2):0,cr=Math.sin(land*Math.PI),th=-(tuck*.9+cr*.6),kn=tuck*1.4+cr*1.1;set(tL,th);set(tR,th);set(cL,kn);set(cR,kn);set(aL,0,-A+tuck*.45);set(aR,0,A-tuck*.45);}set(eL,-(.12+amp*(.5+run)));set(eR,-(.12+amp*(.5+run)));w.position.y=Math.abs(sn)*.035*amp-Math.sin(land*Math.PI)*.16;
-if(performance.now()<talkUntil&&sp<.15){const t=performance.now()/1000;set(aR,-.45+Math.sin(t*3)*.15,A-.15);set(eR,-1.1+Math.sin(t*7)*.35);set(aL,-.2,-A+.1);set(eL,-.6+Math.sin(t*5+2)*.25);}};};
+if(riding){set(tL,-1.4);set(tR,-1.4);set(cL,1.35);set(cR,1.35);set(aL,-.95,-.5);set(aR,-.95,.5);set(eL,-.35);set(eR,-.35);w.position.y=0;}else if(performance.now()<talkUntil&&sp<.15){const t=performance.now()/1000;set(aR,-.45+Math.sin(t*3)*.15,A-.15);set(eR,-1.1+Math.sin(t*7)*.35);set(aL,-.2,-A+.1);set(eL,-.6+Math.sin(t*5+2)*.25);}};};
 const decor=[],cats=[],lawns=[],fa={},fw=new V3_(),last=new V3_();let fly=null,fm=null,fc=null;
 if(walker){ /* player, plus the seated bench students */
 model=new T.Group();const s=SU.clone(walker.scene);s.traverse(o=>o.frustumCulled=false);const b=new T.Box3().setFromObject(walker.scene),k=1.75/(b.max.y-b.min.y);s.scale.multiplyScalar(k);model.add(s);mixer=new T.AnimationMixer(s);groundIK=createGroundIK(T,s);acts={};cur=null;
@@ -1379,7 +1379,8 @@ for(const c of coolman.animations){for(const t of c.tracks)if(/Hips.*\.position/
 /* stand on the walk frame where the feet are closest together */
 let rest=0;{const F={};g.traverse(o=>{const m=o.isBone&&o.name.match(/(Left|Right)Foot/);if(m&&!F[m[1]])F[m[1]]=o;});const w=act.walking.play(),A=new V3_(),B=new V3_();let best=1e9;
 for(let i=0;i<40&&F.Left&&F.Right;i++){w.time=w.getClip().duration*i/40;mx.update(0);g.updateMatrixWorld(true);const d=F.Left.getWorldPosition(A).distanceTo(F.Right.getWorldPosition(B));if(d<best){best=d;rest=w.time;}}w.stop();}
-let cur=null;heroes.Messi={g,step:(sp,dt)=>{const air=jumpY>0,still=!air&&sp<=.15,talk=still&&performance.now()<talkUntil,a=(talk&&act.shakehand)||act.walking;
+const sit=rigHuman(g,g.children[0]);
+let cur=null;heroes.Messi={g,step:(sp,dt)=>{if(riding){mx.stopAllAction();cur=null;g.position.y=-.2;g.scale.y=1;sit(0,dt);return;}g.position.y=0;const air=jumpY>0,still=!air&&sp<=.15,talk=still&&performance.now()<talkUntil,a=(talk&&act.shakehand)||act.walking;
 if(a!==cur){a.reset().fadeIn(.2).play();cur?.fadeOut(.2);cur=a;}const hold=air||(still&&!talk);if(hold)a.time=air?a.getClip().duration*.25:rest;a.timeScale=hold?0:talk?1:Math.max(.8,sp/1.6);g.scale.y=1-Math.sin(land*Math.PI)*.12;mx.update(dt);}};
 heroes.Messi.step(0,.016);$('#cg').add(new Option('Cool Man','Messi'),0);}
  
@@ -1442,7 +1443,7 @@ big.forEach(({m,w,h,d},i)=>{const sg=i%2?1:-1,u=put(acU,.9);m.updateMatrixWorld(
 if(macaw||crow)birds.removeFromParent();
 const flyers=[],hallCats=[];
 const player=(g,w)=>{const m=new T.AnimationMixer(w.children[0]),a={};for(const c of g.animations)a[c.name]=m.clipAction(c);let cur_=null;return{m,play(n){if(a[n]&&a[n]!=cur_){cur_?.fadeOut(.3);cur_=a[n].reset().fadeIn(.3).play();}}};};
-for(const g of[macaw,crow])if(g)for(let i=0;i<5;i++){const w=make(g,.9),p=player(g,w);p.play('Fly');p.m.update(Math.random()*2);flyers.push({w,p,r:18+Math.random()*55,h:14+Math.random()*16,a:Math.random()*6.28,v:(i%2?1:-1)*(5+Math.random()*3)});}
+for(const g of[macaw,crow])if(g)for(let i=0;i<1;i++){const w=make(g,.9),p=player(g,w);p.play('Fly');p.m.update(Math.random()*2);flyers.push({w,p,r:18+Math.random()*55,h:14+Math.random()*16,a:Math.random()*6.28,v:(i%2?1:-1)*(5+Math.random()*3)});}
 /* one cat in front of each boys' hall */
 [[calico,'Muktijoddha Hall'],[ginger,'Amar Ekushey Hall']].forEach(([g,hall])=>{if(!g)return;const[,px,pz]=PLACES.find(p=>p[0]==hall),to=Math.atan2(-px,-pz);let at_=null;
 for(let r=8;r<40&&!at_;r++)for(let i=0;i<9&&!at_;i++){const a=to+(i%2?1:-1)*Math.ceil(i/2)*.2,x=px+Math.sin(a)*r,z=pz+Math.cos(a)*r;if(spot(x,z,1.5))at_=[x,z];}
@@ -1463,18 +1464,28 @@ for(const c of inner.children){const M={value:c.matrixWorld.clone()},Mi={value:c
 float a=-sd*uArm*arm;vec2 o=vec2(sd*.19,1.4),d=p.xy-o;p.xy=o+mat2(cos(a),sin(a),-sin(a),cos(a))*d;p.z-=sin(ph)*uAmp*.22*arm*(1.4-min(p.y,1.4));
 float leg=clamp((.85-p.y)/.85,0.,1.)*(1.-arm);p.z+=sin(ph)*.3*leg*uAmp;p.y+=max(0.,cos(ph))*.09*leg*leg*uAmp;transformed=(uMi*vec4(p,1.)).xyz;}`);};c.material.customProgramCacheKey=()=>'folk';}
 return{g:w,u};};
-const S=split(students,/amza_?(\d+)/),P=split(people,/NPC_?(\d+)/);
+const S=[],P=split(people,/NPC_?(\d+)/);
 const put_=(h,x,z,speed,area)=>{h.g.position.set(x,0,z);h.g.rotation.y=Math.random()*6.28;out.add(h.g);folk.push({...h,speed,area,ph:Math.random()*6});};
-/* students wander inside the campus */
-S.forEach(m=>{for(let n=0;n<200;n++){const x=-25+(Math.random()-.5)*90,z=-7+(Math.random()-.5)*100;if(inside(x,z)&&free(x,z,1)){put_(human(m,.55),x,z,1.1,true);break;}}});
+Promise.all([2,3,4,5,6,10,11,12,13,1].map(n=>load('s'+n))).then(L_=>{const meshes=g=>{const a=[];if(g){g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isMesh)a.push(o);});}return a;};
+const group=L_.pop();for(const g of L_){const a=meshes(g);if(a.length)S.push(a);}if(!S.length)return;
+/* a few friends standing and chatting */
+if(group){const a=meshes(group),m=put(group,1.75);for(const[x,z]of[[-38,-8],[5,18]]){const w=new T.Group();w.add(m.clone());w.position.set(x,0,z);out.add(w);trunks.push([x,z]);}}
+[...S,...S.slice(0,6)].forEach(m=>{for(let n=0;n<200;n++){const x=-25+(Math.random()-.5)*90,z=-7+(Math.random()-.5)*100;if(inside(x,z)&&free(x,z,1)){put_(human(m,0),x,z,1.1,true);break;}}});
+let j=0;for(const e of[...npcs,...extra])if(!(e.bench&&sitter))e.m.add(human(S[j++%S.length],0).g);
+});
 /* townspeople keep to the verge outside, walking, running or working on the spot */
 P.forEach((m,i)=>{for(let n=0;n<200;n++){const k=(Math.random()*(way.length-1))|0,a=way[k],b=way[k+1],t=Math.random(),sd=i%2?1:-1,L=Math.hypot(b[0]-a[0],b[1]-a[1]),x=a[0]+(b[0]-a[0])*t+(b[1]-a[1])/L*7*sd,z=a[1]+(b[1]-a[1])*t-(b[0]-a[0])/L*7*sd;if(!inside(x,z)&&free(x,z,1)){put_(human(m,1.3),x,z,[1.2,0,3,1][i%4],false);break;}}});
 /* students replace the seated and standing figures; a policeman stands guard */
-let j=0;for(const e of[...npcs,...extra]){if(e.bench&&sitter){const c=sitter.scene.clone(true),b=new T.Box3().setFromObject(c),k=1/(b.max.y-b.min.y);c.scale.multiplyScalar(k);c.position.y=.02;e.m.add(c);}else if(S.length){const h=human(S[j++%S.length],.55);e.m.add(h.g);}}
+let j=0;for(const e of[...npcs,...extra]){if(e.bench&&sitter){const c=sitter.scene.clone(true),b=new T.Box3().setFromObject(c),k=1/(b.max.y-b.min.y);c.scale.multiplyScalar(k);c.position.y=.02;e.m.add(c);}}
+gp[0]=gate.x+gate.ex*8.5+gate.nx*3.5;gp[1]=gate.z+gate.ez*8.5+gate.nz*3.5;guard.position.set(gp[0],0,gp[1]);guard.rotation.y+=Math.PI;
 if(P.length){const cop=human(P[7%P.length],1.3);guard.clear();guard.add(cop.g);}};
 const roam=dt=>{for(const f of folk){const p=f.g.position;f.g.visible=cam.position.distanceTo(p)<150;if(!f.g.visible)continue;
 if(f.speed){const nx=p.x+Math.sin(f.g.rotation.y)*f.speed*dt,nz=p.z+Math.cos(f.g.rotation.y)*f.speed*dt;if(free(nx,nz,.6)&&inside(nx,nz)==f.area){p.x=nx;p.z=nz;}else f.g.rotation.y+=2+Math.random()*2;}
 f.ph+=dt*(f.speed?3+f.speed*1.8:3);f.u.uPh.value=f.ph;f.u.uAmp.value=f.speed?(f.speed>2?1.3:.8):.08;}};
+var bikeBtn=null,bike=null,bx_=0,bz_=0;
+const ride=dt=>{if(!bikeBtn)return;bikeBtn.hidden=mode!='walk'||scene!=out;if(bikeBtn.hidden&&riding){riding=false;bikeBtn.textContent='🏍 Ride bike';}
+if(riding){const dx=pl.x-bx_,dz=pl.z-bz_,d=Math.hypot(dx,dz);if(d>.001&&d<2){if(canStand(pl.x+dx*2.5,pl.z+dz*2.5)){pl.x+=dx*2.5;pl.z+=dz*2.5;}me.rotation.y=Math.atan2(dx,dz);}
+bike.position.set(pl.x,me.position.y,pl.z);bike.rotation.y=me.rotation.y;}bx_=pl.x;bz_=pl.z;};
 var extraLoop=dt=>{roam(dt);if(performance.now()<talkUntil){const t=performance.now()/1000;
 if(friend)friend.m.traverse(o=>{if(o.isBone&&/fore.?arm|lower.?arm/i.test(o.name))o.rotation.x+=-.7+Math.sin(t*7+(/r/i.test(o.name.slice(-3))?2:0))*.35;});}ft_+=dt;wave(dt);radar(dt);feet();
 const flyFar=[90,165,260][qs.selectedIndex],catFar=[60,105,170][qs.selectedIndex];
@@ -1482,7 +1493,7 @@ for(const f of flyers){f.a+=f.v/f.r*dt;const s=Math.sign(f.v);f.w.position.set(M
 for(const c of hallCats){const d=cam.position.distanceTo(c.w.position);c.w.visible=d<catFar;if((c.t-=dt)<0){c.t=5+Math.random()*4;c.p.play(['SitIdle','Groom','LieIdle','LookAround','Idle'][++c.i%5]);}if(c.w.visible&&d<90)c.p.m.update(dt);}
 if(mode=='walk'){const h=ground_(dt);
 if(jumpVel||jumpY){jumpVel-=GRAVITY*dt;jumpY+=jumpVel*dt;if(jumpY<=0){jumpY=jumpVel=0;land=1;}}
-land=Math.max(0,land-dt*5);me.position.y=h+jumpY;cam.position.y+=h+jumpY-Math.sin(land*Math.PI)*.09;}};
+land=Math.max(0,land-dt*5);me.position.y=h+jumpY;ride(dt);cam.position.y+=h+jumpY-Math.sin(land*Math.PI)*.09;}};
 window.__f={lib:V["Library"].slice(1,3),P:P(125,470),flyers,hallCats,flag,me,pl};
 let t=0;const before=upgrade;upgrade=dt=>{before(dt);t+=dt;extraLoop(dt);
 const q=qs.selectedIndex,catFar=[60,105,170][q],grassFar=[0,95,165][q];
@@ -1522,6 +1533,9 @@ drone.position.copy(G.p);drone.rotation.y=G.yaw;for(const r of rotors)r.rotation
 cam.position.set(G.p.x+Math.sin(G.yaw)*7,G.p.y+4,G.p.z+Math.cos(G.yaw)*7);cam.lookAt(G.p.x-Math.sin(G.yaw)*6,G.p.y-3.5,G.p.z-Math.cos(G.yaw)*6);
 const q=pts[G.i];info.textContent=q?`Checkpoint ${G.i+1}/${pts.length} · ${G.p.distanceTo(q).toFixed(0)} m · ${q.y>G.p.y+2?'↑':q.y<G.p.y-2?'↓':'•'} · ${G.t.toFixed(0)}s`:`🎉 সব checkpoint শেষ! ${G.t.toFixed(1)}s`;}
 prev();};window.__game=G;}
+load('honda').then(g=>{if(!g)return;const m=put(g,1.15),z=m.userData.size;bike=new T.Group();if(z&&z.x>z.z)m.rotation.y=Math.PI/2;bike.add(m);bike.position.set(-21,0,-30);out.add(bike);
+bikeBtn=document.body.appendChild(document.createElement('button'));bikeBtn.textContent='🏍 Ride bike';bikeBtn.style.cssText='position:fixed;right:12px;top:calc(260px + env(safe-area-inset-top,0px));z-index:6;border:0;border-radius:18px;padding:9px 13px;background:#fff;font:700 13px "Hind Siliguri",sans-serif';
+bikeBtn.onclick=()=>{riding=!riding;bikeBtn.textContent=riding?'🚶 Get off':'🏍 Ride bike';if(!riding)bike.position.x+=1;bx_=pl.x;bz_=pl.z;};window.__bike=bikeBtn;});
 window.__m={folk,lawns,cam,ctl,cats,extra,fly,cars,decor,ok:[cat,aide,walker,tram,drone_,kelp,grass,macaw,crow,calico,ginger,coolman,people,students,van,fiat,acU,student].map(Boolean),heroes};});}
 /* multi-storey interiors modelled on the MEC photos; built on entry, disposed on exit */
 {const H=3.6,hud=document.createElement('div'),card=document.createElement('div');
