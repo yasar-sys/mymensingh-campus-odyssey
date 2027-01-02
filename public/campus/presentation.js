@@ -1,7 +1,7 @@
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 /* Native Three.js enhancements; no second renderer or animation loop. */
 export function createGroundIK(T, root) {
-  const chains = ['Left', 'Right'].map(side => [root.getObjectByName(side + 'Thigh'), root.getObjectByName(side + 'Shin'), root.getObjectByName(side + 'Foot')]).filter(c => c.every(b => b?.isBone));
+  const chains = ['Left', 'Right'].map(side => [['Thigh','UpLeg'], ['Shin','Leg'], ['Foot','Foot']].map(([n, m]) => { let hit = root.getObjectByName(side + n); if (!hit) root.traverse(o => { if (!hit && o.isBone && new RegExp(side + m + '(_?\\d+)?$').test(o.name)) hit = o; }); return hit; })).filter(c => c.every(b => b?.isBone));
   const p = new T.Vector3(), end = new T.Vector3(), target = new T.Vector3(), a = new T.Vector3(), b = new T.Vector3(), q = new T.Quaternion(), world = new T.Quaternion(), inverse = new T.Quaternion();
   return floor => {
     root.updateMatrixWorld(true);
