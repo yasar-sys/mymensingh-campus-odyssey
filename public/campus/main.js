@@ -664,7 +664,8 @@ const[mx,mz]=P(570,416);
 at(mx,mz,-135*Math.PI/180);
 for(let i=0;i<4;i++)put(out,'hex',i==3?'#8f8a86':'#e6e1d5',0,.2+i*.34,0,15-i*1.6,.4,15-i*1.6);
 minarAt=[mx+Math.sin(-Math.PI*.75)*-2.6,mz+Math.cos(-Math.PI*.75)*-2.6];
-for(let i=-12;i<=12;i++){box(out,'#8d4a38',i*.5,.22,7.7,.48,.44,.3);put(out,'ball',i%2?'#e23b2e':'#f2b21b',i*.5,.6,7.7,.42,.35,.42);}
+box(out,'#b9b2a2',0,.1,8.1,8.4,.2,1.1);box(out,'#5b4030',0,.16,8.1,8,.2,.8);
+for(let i=0;i<70;i++){const x=(rnd()-.5)*7.8,z=8.1+(rnd()-.5)*.65;put(out,'ball','#3f7d34',x,.32,z,.3,.22,.3);put(out,'ball',['#e23b2e','#f2b21b','#ffffff','#e44d94'][i%4],x+(rnd()-.5)*.15,.46,z,.13,.11,.13);}
 frame=null;solid(mx,mz,13,13);
 /* lamp posts beside the walkways */
 {const done=[];for(const[a,b,c,d,h]of lines){const L=Math.hypot(c-a,d-b);for(let t=6;t<L&&done.length<40;t+=16){const nx=-(d-b)/L,nz=(c-a)/L,x=a+(c-a)*t/L+nx*(h+.7),z=b+(d-b)*t/L+nz*(h+.7);
@@ -1487,7 +1488,7 @@ const roam=dt=>{for(const f of folk){const p=f.g.position;f.g.visible=cam.positi
 if(f.speed){const nx=p.x+Math.sin(f.g.rotation.y)*f.speed*dt,nz=p.z+Math.cos(f.g.rotation.y)*f.speed*dt;if(free(nx,nz,.6)&&inside(nx,nz)==f.area){p.x=nx;p.z=nz;}else f.g.rotation.y+=2+Math.random()*2;}
 f.ph+=dt*(f.speed?3+f.speed*1.8:3);f.u.uPh.value=f.ph;f.u.uAmp.value=f.speed?(f.speed>2?1.3:.8):.08;}};
 var bikeBtn=null,bike=null,bx_=0,bz_=0;
-const ride=dt=>{if(!bikeBtn)return;bikeBtn.hidden=mode!='walk'||scene!=out;if(bikeBtn.hidden&&riding){riding=false;bikeBtn.textContent='🏍 Ride bike';}
+const ride=dt=>{if(!bikeBtn)return;bikeBtn.hidden=mode!='walk'||scene!=out||(!riding&&Math.hypot(pl.x-bike.position.x,pl.z-bike.position.z)>5);if(bikeBtn.hidden&&riding){riding=false;bikeBtn.textContent='🏍 Ride bike';const[x,z]=bike.userData.park;bike.position.set(x,0,z);}
 if(riding){const dx=pl.x-bx_,dz=pl.z-bz_,d=Math.hypot(dx,dz);if(d>.001&&d<2){if(canStand(pl.x+dx*2.5,pl.z+dz*2.5)){pl.x+=dx*2.5;pl.z+=dz*2.5;}me.rotation.y=Math.atan2(dx,dz);}
 bike.position.set(pl.x,me.position.y,pl.z);bike.rotation.y=me.rotation.y;}bx_=pl.x;bz_=pl.z;};
 var extraLoop=dt=>{roam(dt);if(performance.now()<talkUntil){const t=performance.now()/1000;
@@ -1510,7 +1511,13 @@ for(const g of lawns){const d=Math.hypot(cam.position.x-g.x,cam.position.z-g.z,c
 for(const c of cats){const d=cam.position.distanceTo(c.w.position);c.w.visible=d<catFar;if((c.t-=dt)<0){c.t=2+Math.random()*4;c.a=Math.random()*6.28;c.go=Math.random()<.65;}
 if(!c.go||!c.w.visible)continue;const x=c.w.position.x+Math.sin(c.a)*dt*.7,z=c.w.position.z+Math.cos(c.a)*dt*.7;if(canStand(x,z)&&Math.hypot(x-c.x,z-c.z)<9){c.w.position.set(x,Math.abs(Math.sin(t*9))*.03,z);c.w.rotation.y=c.a;}else c.t=0;}};
 populate(people,students,student);load('minar').then(g=>{if(!g||!minarAt)return;g.scene.updateMatrixWorld(true);const big=[];g.scene.traverse(o=>{if(!o.isMesh)return;const q=new T.Box3().setFromObject(o).getSize(new V3_());if(Math.max(q.x,q.z)>20)big.push(o);});for(const o of big)o.removeFromParent();
-const m=put(g,6.5),z=m.userData.size,w=new T.Group();if(z&&z.z>z.x)m.rotation.y=Math.PI/2;w.add(m);const sun=new T.Mesh(new T.CircleGeometry(2,40),new T.MeshBasicMaterial({color:'#d42a20',side:T.DoubleSide}));sun.position.set(0,4.2,-.9);w.add(sun);w.position.set(minarAt[0],1.42,minarAt[1]);w.rotation.y=-Math.PI*.75;out.add(w);window.__minar=w;});for(const o of[...$("#cg").options])if(o.value=="Boy"||o.value=="Girl")o.remove();
+const m=put(g,6.5),z=m.userData.size,w=new T.Group();const inner=new T.Group();inner.add(m);const box_=()=>{inner.updateMatrixWorld(true);return new T.Box3().setFromObject(inner);};
+let b=box_();if(b.max.z-b.min.z>b.max.x-b.min.x){inner.rotation.y=Math.PI/2;b=box_();}
+{/* the tallest part leans towards the front */let top=0,n=0;const v=new V3_(),mid=b.getCenter(new V3_());inner.traverse(o=>{if(!o.isMesh)return;const q=o.geometry.attributes.position;for(let k=0;k<q.count;k++){v.fromBufferAttribute(q,k).applyMatrix4(o.matrixWorld);if(v.y>b.max.y-(b.max.y-b.min.y)*.04){top+=v.z-mid.z;n++;}}});
+if(n&&top<0){inner.rotation.y+=Math.PI;b=box_();}}
+const k=10/(b.max.x-b.min.x),c=b.getCenter(new V3_());inner.scale.setScalar(k);inner.position.set(-c.x*k,-b.min.y*k,-c.z*k);w.add(inner);
+const H_=(b.max.y-b.min.y)*k,sun=new T.Mesh(new T.CircleGeometry(1.7,40),new T.MeshBasicMaterial({color:'#d42a20',side:T.DoubleSide}));sun.position.set(0,H_*.62,-(b.max.z-b.min.z)*k/2-.25);w.add(sun);
+w.position.set(minarAt[0],1.42,minarAt[1]);w.rotation.y=-Math.PI*.75;out.add(w);window.__minar=w;});for(const o of[...$("#cg").options])if(o.value=="Boy"||o.value=="Girl")o.remove();
 {const pts=[[-25,-30],[-45,-5],[-43,30],[-10,45],[20,35],[35,5],[25,-40],[10,-75],[40,-100],[70,-130],[20,-140],[-25,-80]].map(([x,z],i)=>new V3_(x,6+(i*5)%13,z));
 const ring=pts.map(q=>{const m=new T.Mesh(new T.TorusGeometry(3,.3,8,28),new T.MeshBasicMaterial({color:'#ffd23f'}));m.position.copy(q);m.visible=false;out.add(m);return m;});
 const drone=new T.Group(),bx=(w,h,d,c,x=0,z=0)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshLambertMaterial({color:c}));m.position.set(x,0,z);drone.add(m);return m;};
@@ -1537,9 +1544,11 @@ drone.position.copy(G.p);drone.rotation.y=G.yaw;for(const r of rotors)r.rotation
 cam.position.set(G.p.x+Math.sin(G.yaw)*7,G.p.y+4,G.p.z+Math.cos(G.yaw)*7);cam.lookAt(G.p.x-Math.sin(G.yaw)*6,G.p.y-3.5,G.p.z-Math.cos(G.yaw)*6);
 const q=pts[G.i];info.textContent=q?`Checkpoint ${G.i+1}/${pts.length} · ${G.p.distanceTo(q).toFixed(0)} m · ${q.y>G.p.y+2?'↑':q.y<G.p.y-2?'↓':'•'} · ${G.t.toFixed(0)}s`:`🎉 সব checkpoint শেষ! ${G.t.toFixed(1)}s`;}
 prev();};window.__game=G;}
-load('honda').then(g=>{if(!g)return;const m=put(g,1.15),z=m.userData.size;bike=new T.Group();if(z&&z.x>z.z)m.rotation.y=Math.PI/2;bike.add(m);bike.position.set(-21,0,-30);out.add(bike);
+load('honda').then(g=>{if(!g)return;const m=put(g,1.15),z=m.userData.size;bike=new T.Group();if(z&&z.x>z.z)m.rotation.y=Math.PI/2;bike.add(m);const hd=doors.find(d=>d&&d.key=='Amar Ekushey Hall');let park=[-21,-30];
+if(hd)for(const[ox,oz]of[[2.8,0],[-2.8,0],[0,2.8],[0,-2.8],[4,4],[-4,-4]])if(canStand(hd.X+ox,hd.Z+oz)){park=[hd.X+ox,hd.Z+oz];break;}
+bike.userData.park=park;bike.position.set(park[0],0,park[1]);out.add(bike);
 bikeBtn=document.body.appendChild(document.createElement('button'));bikeBtn.textContent='🏍 Ride bike';bikeBtn.style.cssText='position:fixed;right:12px;top:calc(260px + env(safe-area-inset-top,0px));z-index:6;border:0;border-radius:18px;padding:9px 13px;background:#fff;font:700 13px "Hind Siliguri",sans-serif';
-bikeBtn.onclick=()=>{riding=!riding;bikeBtn.textContent=riding?'🚶 Get off':'🏍 Ride bike';if(!riding)bike.position.x+=1;bx_=pl.x;bz_=pl.z;};window.__bike=bikeBtn;});
+bikeBtn.onclick=()=>{riding=!riding;bikeBtn.textContent=riding?'🚶 Get off':'🏍 Ride bike';if(!riding){const[x,z]=bike.userData.park;bike.position.set(x,0,z);}bx_=pl.x;bz_=pl.z;};window.__bike=bikeBtn;});
 window.__m={folk,lawns,cam,ctl,cats,extra,fly,cars,decor,ok:[cat,aide,walker,tram,drone_,kelp,grass,macaw,crow,calico,ginger,coolman,people,students,van,fiat,acU,student].map(Boolean),heroes};});}
 /* multi-storey interiors modelled on the MEC photos; built on entry, disposed on exit */
 {const H=3.6,hud=document.createElement('div'),card=document.createElement('div');
