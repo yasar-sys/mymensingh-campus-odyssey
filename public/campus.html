@@ -115,6 +115,12 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
 #stats{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:12;padding:5px 9px;border-radius:8px;background:#000a;color:#9ef5a8;font:600 11px ui-monospace,monospace;pointer-events:none;white-space:nowrap}
 #mpill[hidden],#toast[hidden],#lost[hidden],#stats[hidden]{display:none}
 #jump{transform:translateY(-96px)}
+#landscape-hint{position:fixed;inset:0;z-index:35;background:#0f3554f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;box-sizing:border-box}
+#landscape-hint[hidden]{display:none}
+#landscape-hint h2{margin:0;font-size:24px}
+#landscape-hint p{max-width:320px;margin:0;line-height:1.5}
+#landscape-start{background:#b6351f;color:#fff;min-height:52px}
+#landscape-continue{background:transparent;color:#fff;box-shadow:none;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -136,6 +142,8 @@ button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
 <div id="toast" hidden role="status" aria-live="polite"></div>
 <div id="lost" hidden role="alertdialog" aria-modal="true"><h2>WebGL context lost. Tap to reload</h2><p>Your device paused 3D graphics to free memory. Tap anywhere or press Reload to resume.</p><button id="lostb" type="button">Reload</button></div>
 <div id="stats" hidden></div>
+<section id="landscape-hint" hidden aria-labelledby="landscape-title"><span aria-hidden="true" style="font-size:52px">↻ ▭</span><h2 id="landscape-title">Turn your phone sideways</h2><p id="landscape-message" role="status">Explore MEC in landscape. Tap below to try fullscreen landscape, or rotate your phone with auto-rotate enabled.</p><button id="landscape-start" type="button">Open landscape</button><button id="landscape-continue" type="button">Continue in portrait</button></section>
+<script type="module" src="campus/orientation.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module" src="campus/boot.js"></script>
 <script type="module" src="campus/main.js" onerror="window.__failed&&window.__failed()"></script>
