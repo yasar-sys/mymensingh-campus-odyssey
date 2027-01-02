@@ -1,4 +1,34 @@
-/* Deterministic, dependency-free cloth and two-link IK. */
+/* Deterministic, dependency-free cloth, two-link IK and spatial checks. */
+// Separating-axis test: keep the entire rotated shop/awning off every road.
+export function roadFootprintClear(x, z, width, depth, yaw, roads, margin = 1) {
+  const shopAxes = [[Math.cos(yaw), -Math.sin(yaw)], [Math.sin(yaw), Math.cos(yaw)]];
+  const shopHalf = [width / 2, depth / 2];
+  return roads.every(([a, b, c, d, halfWidth]) => {
+    const length = Math.hypot(c - a, d - b);
+    if (!length) return true;
+    const roadAxes = [[(c - a) / length, (d - b) / length], [-(d - b) / length, (c - a) / length]];
+    // path() extends each road segment by 0.3 times its full width.
+    const roadHalf = [length / 2 + halfWidth * .6, halfWidth];
+    const dx = x - (a + c) / 2, dz = z - (b + d) / 2;
+    return [...shopAxes, ...roadAxes].some(([ux, uz]) => {
+      const project = (axes, half) => axes.reduce((sum, axis, i) => sum + half[i] * Math.abs(axis[0] * ux + axis[1] * uz), 0);
+      return Math.abs(dx * ux + dz * uz) > project(shopAxes, shopHalf) + project(roadAxes, roadHalf) + margin;
+    });
+  });
+}
+export function footprintPolygonClear(x, z, width, depth, yaw, polygon, margin = 1) {
+  // Transform the road polygon into the shop's local frame, then test its
+  // edges against the expanded rectangle as zero-width road segments.
+  const co = Math.cos(yaw), si = Math.sin(yaw);
+  const local = polygon.map(([px, pz]) => [(px-x)*co-(pz-z)*si, (px-x)*si+(pz-z)*co]);
+  let inside = false;
+  for (let i=0,j=local.length-1;i<local.length;j=i++) {
+    const [a,b]=local[i], [c,d]=local[j];
+    if ((b>0)!==(d>0) && 0<(c-a)*(-b)/(d-b)+a) inside=!inside;
+  }
+  if (inside) return false;
+  return roadFootprintClear(0,0,width,depth,0,local.map(([a,b],i)=>[a,b,...local[(i+1)%local.length],0]),margin);
+}
 export function solveLeg(forward, drop, upper = .43, lower = .47) {
   const distance = Math.max(.001, Math.min(Math.hypot(forward, drop), upper + lower - .0001));
   const knee = Math.acos(Math.max(-1, Math.min(1, (distance * distance - upper * upper - lower * lower) / (2 * upper * lower))));

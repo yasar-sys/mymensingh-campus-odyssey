@@ -1,7 +1,24 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error Native static JavaScript intentionally bypasses the app bundler.
-import { createCloth, solveLeg } from '../../public/campus/simulation.js';
+import { createCloth, solveLeg, roadFootprintClear, footprintPolygonClear } from '../../public/campus/simulation.js';
 describe('campus physical animation', () => {
+  it('keeps shops and their awnings completely outside the road', () => {
+    const roads = [[-100, 0, 100, 0, 6.5]];
+    expect(roadFootprintClear(0, 0, 6, 6, 0, roads)).toBe(false);
+    expect(roadFootprintClear(0, 9, 6, 6, 0, roads)).toBe(false);
+    expect(roadFootprintClear(0, 16, 6, 6, 0, roads)).toBe(true);
+  });
+  it('rejects roadside shops that overlap an intersecting road', () => {
+    const roads = [[-100, 0, 100, 0, 6.5], [0, -100, 0, 100, 7.5]];
+    expect(roadFootprintClear(0, 16, 6, 6, .3, roads)).toBe(false);
+    expect(roadFootprintClear(30, 16, 6, 6, .3, roads)).toBe(true);
+  });
+  it('keeps shops outside the entire paved junction, not just lane centre lines', () => {
+    const junction = [[-20,-20],[20,-20],[20,20],[-20,20]];
+    expect(footprintPolygonClear(0,0,6,6,0,junction)).toBe(false);
+    expect(footprintPolygonClear(22,0,6,6,.2,junction)).toBe(false);
+    expect(footprintPolygonClear(30,0,6,6,.2,junction)).toBe(true);
+  });
   it('pins the flag hoist while the free edge responds to wind and gravity', () => {
     const cloth = createCloth();
     for (let i = 0; i < 180; i++) cloth.step(1 / 60, 1);
